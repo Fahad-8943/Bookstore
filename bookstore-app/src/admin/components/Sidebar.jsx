@@ -6,10 +6,18 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
+import "../admin.css";
+
+const NAV_ITEMS = [
+  { to: "/admin-dashboard", label: "Home", icon: faHome },
+  { to: "/admin-resource", label: "All Books", icon: faBook },
+  { to: "/admin-settings", label: "Settings", icon: faGear },
+];
 
 function Sidebar() {
+  const location = useLocation();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -25,40 +33,60 @@ function Sidebar() {
     return () => window.removeEventListener("auth-change", syncUser);
   }, []);
 
-  const profileImage = user?.picture
-    ? user.picture.startsWith("http")
-      ? user.picture
-      : `${axiosInstance.defaults.baseURL}/uploads/${user.picture.replace(/^\/+/, "").replace(/^uploads\//, "")}`
-    : "";
+  // Absolute URLs stay untouched. Relative filenames resolve against the API
+  // base URL + /uploads/. The trailing slash of the base URL and any leading
+  // slashes or "uploads/" prefix in the filename are normalized so the segment
+  // is never doubled.
+  const resolveProfileImage = (picture) => {
+    if (!picture) return "";
+    if (picture.startsWith("http")) return picture;
+
+    const baseUrl = (axiosInstance.defaults.baseURL || "").replace(/\/+$/, "");
+    const filename = picture
+      .replace(/^\/+/, "")
+      .replace(/^uploads\//i, "");
+    if (!baseUrl || !filename) return "";
+    return `${baseUrl}/uploads/${filename}`;
+  };
+
+  const profileImage = resolveProfileImage(user?.picture);
 
   return (
-    <div className="flex h-full min-h-full flex-col items-center justify-start bg-blue-300 px-3 py-20">
-      <div className="flex flex-col items-center justify-center gap-3">
-        <div className="flex size-35 items-center justify-center rounded-full border-4 border-white bg-black shadow-md">
+    <aside className="admin-sidebar" aria-label="Admin navigation">
+      <div className="admin-sidebar__identity">
+        <div className="admin-sidebar__avatar">
           {profileImage ? (
-            <img src={profileImage} alt={user.username} className="size-full rounded-full object-cover" />
+            <img
+              src={profileImage}
+              alt={user?.username || "Admin"}
+              className="admin-sidebar__avatar-img"
+            />
           ) : (
-            <FontAwesomeIcon icon={faUser} className="text-7xl text-white" />
+            <FontAwesomeIcon icon={faUser} aria-hidden="true" />
           )}
         </div>
-
-        <h3 className="font-black">{user?.username || "Bookstore Admin"}</h3>
+        <h3 className="admin-sidebar__name">
+          {user?.username || "FOLIO Admin"}
+        </h3>
       </div>
 
-      <nav className="mt-9 flex flex-col items-center justify-center gap-4 font-bold">
-        <Link to="/admin-dashboard">
-          <FontAwesomeIcon icon={faHome} /> Home
-        </Link>
-
-        <Link to="/admin-resource">
-          <FontAwesomeIcon icon={faBook} /> All Books
-        </Link>
-
-        <Link to="/admin-settings">
-          <FontAwesomeIcon icon={faGear} /> Settings
-        </Link>
+      <nav className="admin-sidebar__nav" aria-label="Admin sections">
+        {NAV_ITEMS.map((item) => {
+          const isActive = location.pathname === item.to;
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={isActive ? "page" : undefined}
+              className={`admin-sidebar__link${isActive ? " is-active" : ""}`}
+            >
+              <FontAwesomeIcon icon={item.icon} aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
-    </div>
+    </aside>
   );
 }
 

@@ -1,0 +1,198 @@
+/* FOLIO admin shell — AdminHeader + Sidebar.
+   Uses the shared tokens from src/index.css; no new tokens. */
+
+.admin-header {
+  border-bottom: 1px solid var(--color-ink-15);
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+/* The admin shell is a 15rem sidebar beside a 72rem content well, so the header
+   uses the same box: its logo starts where the page content starts, and the
+   logout button ends where the page content ends. Below 48rem the sidebar
+   stacks above the content and only the page padding applies. */
+.admin-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  max-width: calc(72rem + 15rem);
+  margin-inline: auto;
+  padding: 0.875rem 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .admin-header__bar {
+    padding-inline: calc(15rem + 2rem) 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .admin-header__bar {
+    padding-inline: calc(15rem + 2.5rem) 2.5rem;
+  }
+}
+
+.admin-header .folio-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--color-ivory);
+  text-decoration: none;
+}
+
+.admin-header__eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+}
+
+.admin-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.admin-header__socials {
+  display: none;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--color-ink-40);
+  font-size: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .admin-header__socials {
+    display: flex;
+  }
+}
+
+.admin-header__logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-ivory);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.admin-header__logout:hover {
+  background-color: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+.admin-header__logout:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+/* Sidebar */
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  height: 100%;
+  min-height: 100%;
+  padding: 2rem 1.25rem;
+  background-color: var(--color-paper);
+  border-right: 1px solid var(--color-ink-15);
+}
+
+.admin-sidebar__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.admin-sidebar__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-ink-15);
+  background-color: var(--color-ink-06);
+  color: var(--color-ink-50);
+  overflow: hidden;
+}
+
+.admin-sidebar__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-sidebar__name {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-ink-70);
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.admin-sidebar__link:hover {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink);
+}
+
+.admin-sidebar__link:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+.admin-sidebar__link.is-active {
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+.admin-sidebar__link.is-active:hover {
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-header__logout,
+  .admin-sidebar__link {
+    transition: none;
+  }
+}
