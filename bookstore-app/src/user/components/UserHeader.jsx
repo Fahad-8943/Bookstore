@@ -8,9 +8,10 @@ import {
   faBars,
   faChevronDown,
   faRightFromBracket,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
@@ -21,6 +22,7 @@ function UserHeader() {
   const [token, setToken] = useState("");
   const [userDp, setUserDp] = useState("");
   const [userId, setUserId] = useState("");
+
   useEffect(() => {
     const syncAuthState = () => {
       const userToken = sessionStorage.getItem("token") || "";
@@ -58,11 +60,9 @@ function UserHeader() {
     : "";
 
   const loginLink = (
-    <Link
-      to="/login"
-      className="inline-flex items-center gap-2 rounded-lg border border-current px-4 py-2 transition hover:bg-black/10 focus:outline-none focus:ring-2 focus:ring-blue-500"
-    >
-      <FontAwesomeIcon icon={faUser} /> Login
+    <Link to="/login" className="btn btn-outline btn-sm">
+      <FontAwesomeIcon icon={faUser} aria-hidden="true" />
+      Login
     </Link>
   );
 
@@ -82,44 +82,56 @@ function UserHeader() {
         aria-expanded={profileMenuOpen}
         aria-haspopup="menu"
         aria-label="Open profile menu"
-        className="flex items-center gap-2 rounded-full p-1 hover:bg-black/10 "
+        className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-ink-06"
       >
         {profileImage ? (
           <img
             src={profileImage}
             alt="Your profile"
-            className="h-10 w-10 rounded-full border border-current object-cover"
+            className="h-9 w-9 rounded-full border border-ink-15 object-cover"
           />
         ) : (
-          <span className="flex h-10 w-10 items-center justify-center rounded-full border border-current bg-gray-200 text-gray-700">
-            <FontAwesomeIcon icon={faUser} />
+          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-15 bg-ink-06 text-ink-70">
+            <FontAwesomeIcon icon={faUser} aria-hidden="true" />
           </span>
         )}
-        <FontAwesomeIcon icon={faChevronDown} className="text-xs" />
+        <FontAwesomeIcon
+          icon={faChevronDown}
+          aria-hidden="true"
+          className="text-[0.625rem] text-ink-50"
+        />
       </button>
 
       {profileMenuOpen && (
         <div
           role="menu"
-          className="absolute right-0 top-full z-20 mt-2 w-52 overflow-hidden rounded-xl border border-gray-200 bg-white p-2 text-gray-800 shadow-xl"
+          className="folio-popover absolute right-0 top-full z-30 mt-3 w-52 overflow-hidden p-2 text-ink"
         >
           <Link
             to={`/profile/${userId}`}
             role="menuitem"
             onClick={() => setProfileMenuOpen(false)}
-            className="flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
+            className="flex items-center rounded-xs px-3 py-2.5 text-sm font-medium transition-colors hover:bg-ink-06 focus:bg-ink-06 focus:outline-none"
           >
-            <FontAwesomeIcon icon={faUser} className="mr-3 w-4 text-gray-500" />
+            <FontAwesomeIcon
+              icon={faUser}
+              aria-hidden="true"
+              className="mr-3 w-4 text-ink-50"
+            />
             Profile
           </Link>
-          <div className="my-1 border-t border-gray-100" />
+          <div className="my-1 h-px bg-ink-06" />
           <button
             type="button"
             role="menuitem"
             onClick={handleLogout}
-            className="flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50 focus:bg-red-50 focus:outline-none"
+            className="flex w-full items-center rounded-xs px-3 py-2.5 text-left text-sm font-medium text-brick transition-colors hover:bg-brick/10 focus:bg-brick/10 focus:outline-none"
           >
-            <FontAwesomeIcon icon={faRightFromBracket} className="mr-3 w-4" />
+            <FontAwesomeIcon
+              icon={faRightFromBracket}
+              aria-hidden="true"
+              className="mr-3 w-4"
+            />
             Logout
           </button>
         </div>
@@ -130,47 +142,81 @@ function UserHeader() {
   );
 
   return (
-    <>
-      <div className="grid grid-cols-3 p-3">
-        <div className="flex items-center">
-          <img src="https://bookstore-wine-nu.vercel.app/logo.png" alt="" />
-          <h1 className="text-3xl font-bold ms-3 md:hidden">BOOKSTORE</h1>
-        </div>
-        <div className="md:flex items-center justify-center hidden">
-          <h1 className="text-3xl font-bold">BOOKSTORE</h1>
-        </div>
-        <div className="md:flex justify-end gap-5 items-center hidden">
-          <FontAwesomeIcon icon={faInstagram} className="text-2xl" />
-          <FontAwesomeIcon icon={faTwitter} className="text-2xl" />
-          <FontAwesomeIcon icon={faFacebook} className="text-2xl" />
-          {accountControl}
-        </div>
-      </div>
-      <nav className="bg-black text-white font-bold p-3 md:flex item-center justify-center ">
-        <div className="flex justify-between items-center w-full md:hidden">
-          <button onClick={() => setListStatus(!listStatus)}>
-            <FontAwesomeIcon icon={faBars} className="text-2xl" />
-          </button>
-          {accountControl}
-        </div>
+    <header className="folio-header">
+      <div className="folio-container folio-header__bar">
+        <Link to="/" className="folio-wordmark" aria-label="FOLIO — home">
+          FOLIO
+        </Link>
 
-        <div
-          className={
-            listStatus ? "flex flex-col gap-5 mt-2 my-2" : "md:flex hidden"
-          }
-        >
-          <Link to={"/"} className="mx-4">
+        <nav className="folio-nav" aria-label="Primary">
+          <Link to="/" className="folio-nav__link">
             Home
           </Link>
-          <Link to={"/all-books"} className="mx-4">
+          <Link to="/all-books" className="folio-nav__link">
             Books
           </Link>
-          <Link to={"/contact"} className="mx-4">
+          <Link to="/contact" className="folio-nav__link">
             Contact
           </Link>
+        </nav>
+
+        <div className="folio-header__actions">
+          <div className="folio-socials" aria-hidden="true">
+            <FontAwesomeIcon icon={faInstagram} />
+            <FontAwesomeIcon icon={faTwitter} />
+            <FontAwesomeIcon icon={faFacebook} />
+          </div>
+
+          {accountControl}
+
+          <button
+            type="button"
+            onClick={() => setListStatus((open) => !open)}
+            aria-expanded={listStatus}
+            aria-controls="folio-mobile-nav"
+            aria-label={
+              listStatus ? "Close navigation menu" : "Open navigation menu"
+            }
+            className="folio-menu-toggle"
+          >
+            <FontAwesomeIcon
+              icon={listStatus ? faXmark : faBars}
+              aria-hidden="true"
+            />
+          </button>
         </div>
-      </nav>
-    </>
+      </div>
+
+      {listStatus && (
+        <nav
+          id="folio-mobile-nav"
+          className="folio-mobile-nav"
+          aria-label="Mobile navigation"
+        >
+          <Link
+            to="/"
+            className="folio-mobile-nav__link"
+            onClick={() => setListStatus(false)}
+          >
+            Home
+          </Link>
+          <Link
+            to="/all-books"
+            className="folio-mobile-nav__link"
+            onClick={() => setListStatus(false)}
+          >
+            Books
+          </Link>
+          <Link
+            to="/contact"
+            className="folio-mobile-nav__link"
+            onClick={() => setListStatus(false)}
+          >
+            Contact
+          </Link>
+        </nav>
+      )}
+    </header>
   );
 }
 

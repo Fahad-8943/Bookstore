@@ -1,0 +1,258 @@
+/* ==========================================================================
+   EditProfile — modal
+   ========================================================================== */
+
+.edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background-color: rgb(36 35 31 / 62%);
+  backdrop-filter: blur(3px);
+}
+
+.edit-dialog {
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-float);
+  animation: edit-enter 220ms var(--ease-editorial) both;
+}
+
+.edit-dialog:focus {
+  outline: none;
+}
+
+.edit-dialog:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+.edit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.edit-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+}
+
+.edit-dek {
+  margin-top: 0.35rem;
+  max-width: 24rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--color-ink-70);
+}
+
+.edit-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--color-ink-50);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.edit-close:hover {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink);
+}
+
+.edit-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.edit-avatar {
+  display: grid;
+  place-items: center;
+  padding-bottom: 0.5rem;
+}
+
+.edit-avatar__wrap {
+  position: relative;
+  width: 6.5rem;
+  height: 6.5rem;
+}
+
+.edit-avatar__frame {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 4px solid var(--color-ivory);
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  font-size: 2rem;
+  color: var(--color-ink-40);
+}
+
+.edit-avatar__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.edit-avatar__button {
+  position: absolute;
+  right: -0.5rem;
+  bottom: -0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--color-canvas);
+  border-radius: 50%;
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.edit-avatar__button:hover {
+  background-color: var(--color-terracotta-ink);
+}
+
+.edit-field {
+  display: block;
+  min-width: 0;
+}
+
+.edit-field__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-70);
+}
+
+.edit-field__hint {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--color-ink-50);
+}
+
+.edit-field__control {
+  position: relative;
+  display: block;
+}
+
+.edit-field__control .field {
+  padding-right: 3.25rem;
+}
+
+.edit-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-ink-50);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.edit-field__toggle:hover {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink);
+}
+
+.edit-textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+}
+
+.edit-error {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(142 59 47 / 28%);
+  border-radius: var(--radius-sm);
+  background-color: rgb(142 59 47 / 8%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-brick);
+}
+
+.edit-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+@keyframes edit-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (min-width: 30rem) {
+  .edit-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .edit-header {
+    padding: 1.75rem 1.75rem 1.5rem;
+  }
+
+  .edit-form {
+    padding: 1.5rem 1.75rem 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-dialog {
+    animation: none;
+  }
+}

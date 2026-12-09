@@ -1,0 +1,393 @@
+/* ==========================================================================
+   FOLIO homepage composition
+   Scoped to the homepage. Shared tokens and primitives live in src/index.css.
+   Depth is CSS-only: layered paper, warm shadows, no 3D libraries.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Hero
+   -------------------------------------------------------------------------- */
+.folio-hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-ink-06);
+  background:
+    radial-gradient(ellipse 70% 55% at 82% 22%, rgb(185 104 72 / 10%), transparent 62%),
+    radial-gradient(ellipse 60% 50% at 12% 8%, rgb(234 228 216 / 60%), transparent 58%),
+    var(--color-ivory);
+}
+
+.folio-hero__inner {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+  padding-block: 3.5rem 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .folio-hero__inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 4.5rem;
+    padding-block: 5.5rem 6.5rem;
+  }
+}
+
+.folio-hero__title {
+  /* Sized so the italic second line holds on one line in the hero column,
+     rather than breaking to a single-word third line. */
+  font-size: clamp(2.5rem, 4.6vw, 3.5rem);
+  margin-top: 1.25rem;
+}
+
+.folio-hero__title em {
+  display: block;
+  font-style: italic;
+  color: var(--color-terracotta-ink);
+  /* balances the italic line on narrow screens instead of leaving a lone word */
+  text-wrap: balance;
+}
+
+.folio-hero__dek {
+  margin-top: 1.5rem;
+  max-width: 33rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-ink-70);
+}
+
+/* .folio-search* now lives in src/index.css — the collection reuses it. */
+
+.folio-hero__meta {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-50);
+}
+
+.folio-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   Hero — layered 3D composition (decorative, aria-hidden in markup)
+   -------------------------------------------------------------------------- */
+.hero-stage {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 1 / 1;
+  margin-inline: auto;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--ease-editorial);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-stage:hover {
+    transform: rotateX(3deg) rotateY(-5deg);
+  }
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 6%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 44%,
+    rgb(185 104 72 / 18%),
+    rgb(52 75 63 / 9%) 46%,
+    transparent 72%
+  );
+  filter: blur(2px);
+}
+
+/* contact shadow that grounds the composition */
+.hero-stage::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 5%;
+  z-index: 0;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(36 35 31 / 20%), transparent 70%);
+  filter: blur(10px);
+}
+
+.hero-sheet {
+  position: absolute;
+  border: 1px solid rgb(36 35 31 / 7%);
+  border-radius: 16px;
+  background: linear-gradient(158deg, #fffdf8 0%, #f7f1e5 62%, #eae4d8 100%);
+  box-shadow: var(--shadow-float);
+}
+
+.hero-sheet--back {
+  inset: 6% 10% 14% 6%;
+  z-index: 1;
+  opacity: 0.85;
+  transform: rotate(-8deg) rotateY(-12deg) translate3d(-2%, -2%, 0);
+}
+
+.hero-sheet--back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(36 35 31 / 4%) 0 1px,
+    transparent 1px 26px
+  );
+  opacity: 0.55;
+}
+
+.hero-sheet--mid {
+  inset: 10% 6% 12% 10%;
+  z-index: 1;
+  opacity: 0.95;
+  transform: rotate(7deg) rotateY(-6deg) translate3d(2%, 1%, 0);
+}
+
+.hero-sheet--front {
+  inset: 15% 12% 9% 12%;
+  z-index: 2;
+  transform: rotate(-1.5deg) translateZ(24px);
+}
+
+/* floating books */
+.hero-books {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  /* The stage is preserve-3d, so children are sorted by real Z, not z-index.
+     Lifting the book group above the front sheet (Z 24px) keeps the books
+     visible instead of being painted behind it. */
+  transform: translateZ(56px);
+  transform-style: preserve-3d;
+}
+
+.hero-book {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38%;
+  aspect-ratio: 3 / 4.3;
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    0 26px 44px -18px rgb(36 35 31 / 45%),
+    0 4px 8px rgb(36 35 31 / 12%);
+  animation: hero-float 9s ease-in-out infinite alternate;
+}
+
+/* spine shading */
+.hero-book::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 10%;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, rgb(0 0 0 / 24%), rgb(0 0 0 / 4%));
+}
+
+/* page edges */
+.hero-book::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  bottom: 5%;
+  right: -5px;
+  width: 6px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    #f7f2e7 0 1.5px,
+    #ded5c3 1.5px 3px
+  );
+  box-shadow: 2px 0 5px rgb(36 35 31 / 15%);
+}
+
+.hero-book--one {
+  background: linear-gradient(150deg, #465f52, #344b3f);
+  transform: translate(-88%, -60%) rotate(-9deg);
+  animation-delay: -2s;
+}
+
+.hero-book--two {
+  background: linear-gradient(150deg, #c4795a, #a95c3e);
+  transform: translate(-46%, -48%) rotate(4deg);
+  animation-delay: -5s;
+}
+
+.hero-book--three {
+  background: linear-gradient(150deg, #3a3831, #24231f);
+  transform: translate(-6%, -58%) rotate(-2deg);
+}
+
+@keyframes hero-float {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 -10px;
+  }
+}
+
+/* scroll-linked parallax, applied only where supported and motion is welcome */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-sheet--back {
+      animation: hero-parallax-back linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+
+    .hero-sheet--mid {
+      animation: hero-parallax-mid linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+
+    .hero-books {
+      animation: hero-parallax-books linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 70vh;
+    }
+
+    @keyframes hero-parallax-back {
+      to {
+        translate: 0 -26px;
+      }
+    }
+
+    @keyframes hero-parallax-mid {
+      to {
+        translate: 0 -14px;
+      }
+    }
+
+    @keyframes hero-parallax-books {
+      to {
+        translate: 0 -6px;
+      }
+    }
+  }
+}
+
+/* Section rhythm, book grids, status notes and empty states are shared with the
+   collection page and live in src/index.css. */
+
+/* --------------------------------------------------------------------------
+   Editorial block
+   -------------------------------------------------------------------------- */
+.folio-editorial {
+  border-block: 1px solid var(--color-ink-06);
+  background-color: var(--color-paper);
+}
+
+.folio-editorial__inner {
+  display: grid;
+  align-items: center;
+  gap: 3rem;
+  padding-block: 4rem;
+}
+
+@media (min-width: 64rem) {
+  .folio-editorial__inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 5rem;
+    padding-block: 6rem;
+  }
+}
+
+.folio-editorial__media {
+  position: relative;
+  padding: 1.25rem 1.5rem 2.5rem 0;
+}
+
+.folio-frame--plate {
+  position: absolute;
+  inset: 0 0 1.25rem 2.25rem;
+  z-index: 0;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ivory);
+  box-shadow: var(--shadow-lift);
+  transform: rotate(-1.6deg);
+}
+
+.folio-frame--main {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  overflow: hidden;
+  border: 6px solid #fffdf8;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-float);
+  transform: rotate(0.8deg);
+}
+
+.folio-frame--main img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.folio-editorial__copy p + p {
+  margin-top: 1.125rem;
+}
+
+/* --------------------------------------------------------------------------
+   How it works
+   -------------------------------------------------------------------------- */
+.folio-steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .folio-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.folio-step {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+.folio-step__index {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-terracotta-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage,
+  .hero-stage:hover {
+    transform: none;
+    transition: none;
+  }
+
+  .hero-book,
+  .hero-sheet--back,
+  .hero-sheet--mid,
+  .hero-books {
+    animation: none;
+  }
+
+}

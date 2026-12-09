@@ -1,0 +1,574 @@
+/* ==========================================================================
+   Profile — /profile/:id
+   Page-scoped styles for the identity band, tab list, sell form and book rows.
+   ========================================================================== */
+
+.profile-page {
+  min-height: 100vh;
+  background-color: var(--color-ivory);
+}
+
+/* --- identity ------------------------------------------------------------- */
+.profile-band {
+  height: clamp(7.5rem, 17vw, 10.5rem);
+  background:
+    radial-gradient(
+      110% 150% at 82% 0%,
+      rgb(52 75 63 / 92%),
+      rgb(36 35 31 / 94%) 62%
+    ),
+    linear-gradient(180deg, #2f4438, #24231f);
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.profile-identity {
+  display: grid;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  height: 8rem;
+  margin-top: -4rem;
+  overflow: hidden;
+  border: 6px solid var(--color-ivory);
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar__icon {
+  font-size: 3rem;
+  color: var(--color-ink-40);
+}
+
+.profile-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.375rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.profile-email {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+.profile-bio {
+  margin-top: 0.75rem;
+  max-width: 42rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-ink-70);
+}
+
+.profile-edit {
+  justify-self: start;
+}
+
+/* --- tabs ------------------------------------------------------------------ */
+.profile-tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-ink-15);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.profile-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-tab {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background-color: transparent;
+  color: var(--color-ink-50);
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.profile-tab:hover {
+  color: var(--color-ink);
+}
+
+.profile-tab[aria-selected="true"] {
+  border-bottom-color: var(--color-terracotta-ink);
+  color: var(--color-ink);
+}
+
+.profile-panels {
+  padding: 2rem 0 4rem;
+}
+
+/* --- panel heads ----------------------------------------------------------- */
+.profile-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.profile-panel__title {
+  font-size: clamp(1.5rem, 3.6vw, 2rem);
+}
+
+.profile-panel__dek {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-70);
+}
+
+.profile-count {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+/* --- sell form ------------------------------------------------------------- */
+.profile-sell {
+  padding: 1.5rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-sell .profile-panel__head {
+  margin-bottom: 1.5rem;
+}
+
+.profile-form__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.profile-field {
+  display: block;
+  min-width: 0;
+}
+
+.profile-field__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-70);
+}
+
+.profile-field--wide {
+  grid-column: 1 / -1;
+}
+
+.profile-textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.profile-warning {
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(150 80 58 / 28%);
+  border-radius: var(--radius-sm);
+  background-color: rgb(185 104 72 / 10%);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--color-terracotta-ink);
+}
+
+/* image uploader */
+.profile-uploader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.profile-thumb {
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  isolation: isolate;
+}
+
+.profile-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.profile-thumb__remove {
+  position: absolute;
+  top: -1rem;
+  right: -1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background-color: transparent;
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+  cursor: pointer;
+}
+
+.profile-thumb__remove::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem;
+  z-index: -1;
+  border: 1px solid var(--color-ink-15);
+  border-radius: 50%;
+  background-color: var(--color-ivory);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-thumb__remove:hover {
+  color: var(--color-brick);
+}
+
+.profile-thumb--add {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--color-ink-40);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink-03);
+  color: var(--color-ink-70);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.profile-thumb--add:hover {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink-06);
+}
+
+.profile-uploader__count {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-50);
+}
+
+.profile-cover-preview {
+  width: 9rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-paper);
+}
+
+.profile-cover-preview img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.profile-form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+/* --- states ---------------------------------------------------------------- */
+.profile-state {
+  margin-top: 1.5rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  font-size: 0.9375rem;
+  color: var(--color-ink-50);
+  text-align: center;
+}
+
+.profile-state--error {
+  border-color: rgb(142 59 47 / 24%);
+  background-color: rgb(142 59 47 / 6%);
+}
+
+.profile-state--error h3 {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 400;
+  color: var(--color-brick);
+}
+
+.profile-state--error p {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-ink-70);
+}
+
+.profile-empty {
+  margin-top: 1.5rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  text-align: center;
+}
+
+.profile-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin-inline: auto;
+  border-radius: 50%;
+  background-color: var(--color-paper);
+  color: var(--color-forest);
+}
+
+.profile-empty h3 {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+.profile-empty p {
+  margin: 0.5rem auto 0;
+  max-width: 32rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-70);
+}
+
+.profile-empty .btn {
+  margin-top: 1.5rem;
+}
+
+/* --- book rows -------------------------------------------------------------- */
+.profile-books {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.profile-book {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  transition: box-shadow 240ms var(--ease-editorial);
+}
+
+.profile-book:hover {
+  box-shadow: var(--shadow-card);
+}
+
+.profile-book__media {
+  width: 6.5rem;
+  margin-inline: auto;
+}
+
+.profile-book__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.profile-book__title {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.profile-book__author {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-ink-70);
+}
+
+.profile-book__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-delete {
+  border-color: rgb(142 59 47 / 22%);
+  background-color: transparent;
+  color: var(--color-brick);
+}
+
+.profile-delete:hover {
+  border-color: rgb(142 59 47 / 40%);
+  background-color: rgb(142 59 47 / 8%);
+}
+
+.profile-book__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--color-ink-50);
+}
+
+.profile-book__price {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--color-terracotta-ink);
+}
+
+.profile-book__tag {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+.profile-book__abstract {
+  margin-top: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--color-ink-70);
+}
+
+.profile-book__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 0.875rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--color-ink-06);
+  font-size: 0.75rem;
+  color: var(--color-ink-50);
+}
+
+/* --- responsive ------------------------------------------------------------- */
+@media (max-width: 30rem) {
+  /* Keep all three tabs visible on a phone without scrolling the strip. */
+  .profile-tabs {
+    gap: 0;
+  }
+
+  .profile-tab {
+    padding-inline: 0.625rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (min-width: 40rem) {
+  .profile-book {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .profile-book__media {
+    width: 100%;
+    margin-inline: 0;
+  }
+
+  .profile-sell {
+    padding: 2rem;
+  }
+
+  .profile-form__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.125rem;
+  }
+
+  .profile-form__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
+
+@media (min-width: 48rem) {
+  .profile-identity {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1.75rem;
+    padding-bottom: 2rem;
+  }
+
+  .profile-avatar {
+    width: 9rem;
+    height: 9rem;
+    margin-top: -4.5rem;
+  }
+
+  /* The identity text stays on ivory: only the avatar overlaps the band. */
+  .profile-identity__body {
+    padding-top: 1.5rem;
+  }
+
+  .profile-edit {
+    justify-self: end;
+    margin-top: 1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .profile-sell {
+    padding: 2.5rem;
+  }
+
+  .profile-panels {
+    padding: 2.5rem 0 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-book {
+    transition: none;
+  }
+}

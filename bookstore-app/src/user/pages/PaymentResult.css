@@ -1,0 +1,133 @@
+/* Payment result screens (`/success`, `/cancel`).
+   Layout, type and colour live here; the enter/ring/draw keyframes stay in
+   `App.css` so the motion timings remain untouched. */
+
+.result-page {
+  display: flex;
+  align-items: center;
+  min-height: 70vh;
+  padding: clamp(3rem, 8vw, 6rem) 0;
+  background-color: var(--color-ivory);
+}
+
+.result-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.result-panel {
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+}
+
+.result-eyebrow {
+  margin-bottom: 1.75rem;
+}
+
+.result-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+}
+
+.result-mark__svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.result-mark__glyph {
+  font-family: var(--font-sans);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.result-mark--success {
+  background-color: var(--color-forest-soft);
+  color: var(--color-forest);
+}
+
+.result-mark--pending {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink-70);
+}
+
+.result-mark--failure {
+  background-color: var(--color-ink-06);
+  color: var(--color-brick);
+}
+
+.result-status {
+  margin-top: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.result-status--success {
+  color: var(--color-forest);
+}
+
+.result-status--pending {
+  color: var(--color-ink-70);
+}
+
+.result-status--failure {
+  color: var(--color-brick);
+}
+
+.result-title {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--color-ink);
+}
+
+.result-body {
+  max-width: 34ch;
+  margin: 0.875rem auto 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--color-ink-70);
+}
+
+.result-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.result-actions .btn {
+  width: 100%;
+}
+
+@media (min-width: 30rem) {
+  .result-actions {
+    flex-direction: row;
+  }
+
+  .result-actions .btn {
+    width: auto;
+    min-width: 11rem;
+  }
+}

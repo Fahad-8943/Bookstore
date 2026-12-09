@@ -12,7 +12,7 @@
   position: absolute;
   inset: -7px;
   border: 1px solid currentColor;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   content: "";
   opacity: 0;
   animation: payment-result-ring 750ms 160ms ease-out both;

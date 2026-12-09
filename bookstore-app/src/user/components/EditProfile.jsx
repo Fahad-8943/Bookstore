@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { faPenToSquare, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { faEye, faEyeSlash } from "@fortawesome/free-regular-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { updateUserProfileAPI } from "../../services/allApi";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-toastify";
+import "./EditProfile.css";
 
 function EditProfile({ user, onClose, onSaved }) {
   const [username, setUsername] = useState(user?.username || "");
@@ -14,6 +15,9 @@ function EditProfile({ user, onClose, onSaved }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
+  const dialogRef = useRef(null);
+  const usernameRef = useRef(null);
+  const onCloseRef = useRef(onClose);
 
   const currentPicture = user?.picture
     ? user.picture.startsWith("http")
@@ -73,76 +77,234 @@ function EditProfile({ user, onClose, onSaved }) {
     }
   };
 
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // Modal behavior: scroll lock, initial focus, Escape close, Tab trap and
+  // focus restoration. Field names, validation order and payload are unchanged.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement;
+    const { body } = document;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = "hidden";
+
+    const dialog = dialogRef.current;
+    const getFocusable = () =>
+      dialog
+        ? Array.from(
+            dialog.querySelectorAll(
+              'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+
+    const initialTarget = usernameRef.current || dialog;
+    initialTarget?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const items = getFocusable();
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      const activeElement = document.activeElement;
+
+      if (!dialog?.contains(activeElement)) {
+        event.preventDefault();
+        firstItem.focus();
+        return;
+      }
+      if (event.shiftKey && activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      body.style.overflow = previousOverflow;
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
+    };
+  }, []);
+
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="edit-overlay"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-200 px-6 py-5">
+      <section
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-profile-title"
+        tabIndex={-1}
+        className="edit-dialog"
+      >
+        <header className="edit-header">
           <div>
-            <h2 id="edit-profile-title" className="text-2xl font-bold text-slate-900">Edit profile</h2>
-            <p className="mt-1 text-sm text-slate-500">Update your name, password, bio, or profile picture.</p>
+            <p className="eyebrow">Account</p>
+            <h2 id="edit-profile-title" className="edit-title">
+              Edit profile
+            </h2>
+            <p className="edit-dek">
+              Update your name, password, bio, or profile picture.
+            </p>
           </div>
-          <button type="button" aria-label="Close edit profile" onClick={onClose} className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800">
-            <FontAwesomeIcon icon={faXmark} />
+          <button
+            type="button"
+            aria-label="Close edit profile"
+            onClick={onClose}
+            className="edit-close"
+          >
+            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
           </button>
-        </div>
+        </header>
 
-        <form onSubmit={saveProfile} className="space-y-5 p-6">
-          <div className="flex justify-center">
-            <div className="relative h-28 w-28">
-              <div className="h-full w-full overflow-hidden rounded-full border-4 border-white bg-slate-100 shadow-md">
+        <form onSubmit={saveProfile} className="edit-form">
+          <div className="edit-avatar">
+            <div className="edit-avatar__wrap">
+              <div className="edit-avatar__frame">
                 {profilePreview ? (
-                  <img src={profilePreview} alt="Profile preview" className="h-full w-full object-cover" />
+                  <img src={profilePreview} alt="Profile preview" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-4xl text-slate-500">
-                    <FontAwesomeIcon icon={faUser} />
-                  </div>
+                  <FontAwesomeIcon icon={faUser} aria-hidden="true" />
                 )}
               </div>
-              <label htmlFor="edit-profile-picture" aria-label="Change profile picture" className="absolute bottom-0 right-0 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-900 text-white shadow-md hover:bg-blue-800">
-                <FontAwesomeIcon icon={faPenToSquare} />
+              <label
+                htmlFor="edit-profile-picture"
+                aria-label="Change profile picture"
+                className="edit-avatar__button"
+              >
+                <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
               </label>
-              <input id="edit-profile-picture" type="file" accept="image/*" onChange={handlePictureChange} className="sr-only" />
+              <input
+                id="edit-profile-picture"
+                type="file"
+                accept="image/*"
+                onChange={handlePictureChange}
+                className="sr-only"
+              />
             </div>
           </div>
-          <label className="block text-sm font-medium text-slate-700">
-            Username
-            <input type="text" value={username} onChange={(event) => setUsername(event.target.value)} required maxLength="50" className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-slate-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
+
+          <label className="edit-field">
+            <span className="edit-field__label">Username</span>
+            <input
+              ref={usernameRef}
+              type="text"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              required
+              maxLength="50"
+              className="field"
+            />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
-            New password <span className="font-normal text-slate-500">(leave blank to keep current)</span>
-            <span className="relative mt-1.5 block">
-              <input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-12 text-slate-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
-              <button type="button" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide new password" : "Show new password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">
-                <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
+
+          <label className="edit-field">
+            <span className="edit-field__label">
+              New password{" "}
+              <span className="edit-field__hint">
+                (leave blank to keep current)
+              </span>
+            </span>
+            <span className="edit-field__control">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="new-password"
+                className="field"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? "Hide new password" : "Show new password"}
+                className="edit-field__toggle"
+              >
+                <FontAwesomeIcon
+                  icon={showPassword ? faEyeSlash : faEye}
+                  aria-hidden="true"
+                />
               </button>
             </span>
           </label>
-          <label className="block text-sm font-medium text-slate-700">
-            Confirm new password
-            <span className="relative mt-1.5 block">
-              <input type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-12 text-slate-900 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
-              <button type="button" onClick={() => setShowConfirmPassword((shown) => !shown)} aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">
-                <FontAwesomeIcon icon={showConfirmPassword ? faEyeSlash : faEye} />
+
+          <label className="edit-field">
+            <span className="edit-field__label">Confirm new password</span>
+            <span className="edit-field__control">
+              <input
+                type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                autoComplete="new-password"
+                className="field"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((shown) => !shown)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide confirmation password"
+                    : "Show confirmation password"
+                }
+                className="edit-field__toggle"
+              >
+                <FontAwesomeIcon
+                  icon={showConfirmPassword ? faEyeSlash : faEye}
+                  aria-hidden="true"
+                />
               </button>
             </span>
           </label>
-          <label className="block text-sm font-medium text-slate-700">
-            Bio
-            <textarea value={bio} onChange={(event) => setBio(event.target.value)} rows="4" maxLength="500" placeholder="Tell readers a little about yourself" className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 px-3.5 py-2.5 text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-100" />
+
+          <label className="edit-field">
+            <span className="edit-field__label">Bio</span>
+            <textarea
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+              rows="4"
+              maxLength="500"
+              placeholder="Tell readers a little about yourself"
+              className="field edit-textarea"
+            />
           </label>
-          {saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-5">
-            <button type="button" onClick={onClose} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-            <button type="submit" disabled={saving} className="rounded-lg bg-blue-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">{saving ? "Saving…" : "Save"}</button>
+
+          {saveError && (
+            <p role="alert" className="edit-error">
+              {saveError}
+            </p>
+          )}
+
+          <div className="edit-actions">
+            <button type="button" onClick={onClose} className="btn btn-outline">
+              Cancel
+            </button>
+            <button type="submit" disabled={saving} className="btn btn-primary">
+              {saving ? "Saving…" : "Save"}
+            </button>
           </div>
         </form>
       </section>

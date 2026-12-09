@@ -1,0 +1,325 @@
+/* ==========================================================================
+   FOLIO collection page (/all-books)
+   Scoped to the collection. Tokens, the search field and the book grid live in
+   src/index.css; item presentation comes from BookCard.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Masthead
+   -------------------------------------------------------------------------- */
+.collection-head {
+  padding-block: 3rem 0;
+}
+
+@media (min-width: 64rem) {
+  .collection-head {
+    padding-block: 4.5rem 0;
+  }
+}
+
+.collection-head__title {
+  margin-top: 1.125rem;
+  font-size: clamp(2.25rem, 4.4vw, 3.25rem);
+}
+
+.collection-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 2.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.collection-search {
+  /* .folio-search carries the homepage's top margin */
+  flex: 1 1 17rem;
+  margin-top: 0;
+}
+
+.collection-toolbar__count {
+  min-height: 1.25rem;
+  padding-bottom: 0.625rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-50);
+}
+
+/* --------------------------------------------------------------------------
+   Filter rail + results
+   -------------------------------------------------------------------------- */
+.collection-layout {
+  display: grid;
+  gap: 2rem;
+  padding-block: 2rem 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .collection-layout {
+    grid-template-columns: minmax(0, 13.5rem) minmax(0, 1fr);
+    gap: 3.5rem;
+    padding-block: 3rem 7rem;
+  }
+}
+
+.collection-filters {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.collection-filters__legend {
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+.collection-filters__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.875rem;
+}
+
+.collection-filter {
+  position: relative;
+  display: block;
+}
+
+.collection-filter__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.collection-filter__pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  color: var(--color-ink-70);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.collection-filter:hover .collection-filter__pill {
+  border-color: var(--color-ink-40);
+  color: var(--color-ink);
+}
+
+.collection-filter__input:checked + .collection-filter__pill {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-ivory);
+}
+
+.collection-filter__input:focus-visible + .collection-filter__pill {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 2px;
+}
+
+@media (min-width: 64rem) {
+  .collection-filters__list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.125rem;
+    margin-top: 1rem;
+  }
+
+  .collection-filter__pill {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+  }
+
+  .collection-filter:hover .collection-filter__pill {
+    border-color: transparent;
+    background-color: var(--color-ink-06);
+  }
+
+  .collection-filter__input:checked + .collection-filter__pill {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-ivory);
+  }
+}
+
+.collection-results {
+  min-width: 0;
+}
+
+.collection-results .folio-book-grid {
+  margin-top: 0;
+}
+
+/* loading placeholders keep the grid height without layout shift */
+.collection-skeleton__cover {
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-ink-06);
+}
+
+.collection-skeleton__line {
+  height: 0.75rem;
+  margin-top: 1rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink-06);
+}
+
+.collection-skeleton__line--short {
+  width: 55%;
+  margin-top: 0.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collection-skeleton__cover,
+  .collection-skeleton__line {
+    animation: collection-pulse 1.8s ease-in-out infinite;
+  }
+
+  @keyframes collection-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Signed-out invitation
+   -------------------------------------------------------------------------- */
+.collection-gate-wrap {
+  padding-block: 3rem 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .collection-gate-wrap {
+    padding-block: 5rem 7rem;
+  }
+}
+
+.collection-gate {
+  display: grid;
+  gap: 2.5rem;
+  padding: 2rem;
+  border: 1px solid var(--color-ink-06);
+  border-radius: var(--radius-md);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 48rem) {
+  .collection-gate {
+    padding: 2.75rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .collection-gate {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    align-items: center;
+    gap: 4rem;
+    padding: 3.5rem;
+  }
+}
+
+.collection-gate__title {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 3.4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.collection-gate__copy {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-ink-70);
+}
+
+.collection-gate__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.875rem;
+}
+
+.collection-gate__art {
+  position: relative;
+  display: none;
+  aspect-ratio: 3 / 4;
+}
+
+@media (min-width: 64rem) {
+  .collection-gate__art {
+    display: block;
+  }
+}
+
+.collection-gate__sheet {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(36 35 31 / 7%);
+  border-radius: 8px;
+  background: linear-gradient(158deg, #fffdf8 0%, #f7f1e5 62%, #eae4d8 100%);
+  box-shadow: var(--shadow-lift);
+}
+
+.collection-gate__sheet--back {
+  opacity: 0.75;
+  transform: rotate(-6deg) translate(-0.35rem, 0.35rem);
+}
+
+.collection-gate__sheet--mid {
+  opacity: 0.9;
+  transform: rotate(3deg) translate(0.35rem, 0.1rem);
+}
+
+.collection-gate__sheet--front {
+  display: grid;
+  place-items: center;
+}
+
+.collection-gate__art-mark {
+  padding-left: 0.28em;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-ink-40);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-filter__pill {
+    transition: none;
+  }
+}

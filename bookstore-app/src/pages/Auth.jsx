@@ -1,15 +1,15 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import { googleLoginAPI, loginAPI, registerAPI } from "../services/allApi";
-import { faUser, faEye, faEyeSlash } from "@fortawesome/free-regular-svg-icons";
-import { faGoogle } from "@fortawesome/free-brands-svg-icons";
-import { useNavigate } from "react-router";
+import { faEye, faEyeSlash } from "@fortawesome/free-regular-svg-icons";
+import { Link, useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { GoogleLogin } from "@react-oauth/google";
 import { jwtDecode } from "jwt-decode";
 import { routerContext } from "../context/RouterGuardContext";
+import "./Auth.css";
 
 const getApiErrorMessage = (result, fallback) => {
   const data = result.response?.data;
@@ -46,11 +46,8 @@ function Auth({ register }) {
 
     onSubmit: (values, { resetForm }) => {
       if (register) {
-        console.log("register api");
-
         handleRegister(values);
       } else {
-        console.log("login api call");
         handleLogin(values);
       }
       resetForm();
@@ -121,189 +118,216 @@ function Auth({ register }) {
   };
 
   return (
-    <>
-      <div className="min-h-screen w-full bg-cover bg-center bg-[url('./assets/background.jpg')]">
-        <div className="p-10">
-          {/* Logo / Title */}
-          <h1 className="text-center text-4xl font-bold text-white">
-            Book Store
-          </h1>
-
-          {/* Auth Card */}
-          <div className="mx-auto mt-10 w-full max-w-md rounded-lg bg-black/80 p-8 text-white">
-            {/* User Icon */}
-            <div className="flex justify-center">
-              <FontAwesomeIcon
-                icon={faUser}
-                className="rounded-full border-2 border-white p-4 text-4xl"
-              />
-            </div>
-            {/* Heading */}
-            <h2 className="mt-6 text-center text-3xl font-bold">
-              {register ? "Create Account" : "Welcome Back"}
-            </h2>
-            <p className="mt-2 text-center text-gray-300">
-              {register ? "Register to continue" : "Login to your account"}
-            </p>
-            {/* Form */}
-            <form className="mt-8" onSubmit={formik.handleSubmit}>
-              {/* Name - Register Only */}
-              {register && (
-                <div className="mb-4">
-                  <label className="mb-2 block">User Name</label>
-
-                  <input
-                    type="text"
-                    placeholder="Enter your name"
-                    className="w-full rounded-md border border-gray-500 bg-white p-3 text-black outline-none focus:border-blue-500"
-                    onChange={formik.handleChange}
-                    value={formik.values.username}
-                    name="username"
-                  />
-                  <div className="text-yellow-400">
-                    {formik.errors.username}
-                  </div>
-                </div>
-              )}
-
-              {/* Email */}
-              <div className="mb-4">
-                <label className="mb-2 block">Email</label>
-
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="w-full rounded-md border border-gray-500 bg-white p-3 text-black outline-none focus:border-blue-500"
-                  onChange={formik.handleChange}
-                  value={formik.values.email}
-                  name="email"
-                />
-                <div className="text-yellow-400">{formik.errors.email}</div>
-              </div>
-
-              {/* Password */}
-              <div className="mb-4">
-                <label className="mb-2 block">Password</label>
-
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    className="w-full rounded-md border border-gray-500 bg-white p-3 pr-12 text-black outline-none focus:border-blue-500"
-                    onChange={formik.handleChange}
-                    value={formik.values.password}
-                    name="password"
-                  />
-
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
-                  >
-                    <FontAwesomeIcon icon={showPassword ? faEyeSlash : faEye} />
-                  </button>
-                </div>
-                <div className="text-yellow-400">{formik.errors.password}</div>
-              </div>
-
-              {/* Confirm Password - Register Only */}
-              {register && (
-                <div className="mb-4">
-                  <label className="mb-2 block">Confirm Password</label>
-
-                  <div className="relative">
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Confirm your password"
-                      className="w-full rounded-md border border-gray-500 bg-white p-3 pr-12 text-black outline-none focus:border-blue-500"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600"
-                    >
-                      <FontAwesomeIcon
-                        icon={showConfirmPassword ? faEyeSlash : faEye}
-                      />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Warning - Register Only */}
-              {register && (
-                <p className="mt-2 text-center text-yellow-500">
-                  * Never share your password with others
-                </p>
-              )}
-
-              {/* Forgot Password - Login Only */}
-              {!register && (
-                <div className="mb-4 text-right">
-                  <a href="#" className="text-sm text-blue-400 hover:underline">
-                    Forgot Password?
-                  </a>
-                </div>
-              )}
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                className="mt-4 w-full rounded-md bg-blue-700 p-3 font-semibold hover:bg-blue-800"
-              >
-                {register ? "Register" : "Login"}
-              </button>
-            </form>
-            {/* OR Divider */}{" "}
-            <div className="my-6 flex items-center">
-              {" "}
-              <div className="h-px flex-1 bg-gray-500"></div>{" "}
-              <span className="px-4 text-sm text-gray-400"> OR </span>{" "}
-              <div className="h-px flex-1 bg-gray-500"></div>{" "}
-            </div>{" "}
-            {/* Google Button */}{" "}
-            <div className="flex w-full justify-center [&>div]:w-full [&_iframe]:max-w-full">
-              <GoogleLogin
-                onSuccess={(credentialResponse) => {
-                  console.log(credentialResponse);
-                  handleGoogleLogin(credentialResponse);
-                }}
-                onError={() => {
-                  console.log("Login Failed");
-                }}
-                useOneTap
-                theme="filled_black"
-                shape="rectangular"
-                size="large"
-                text="continue_with"
-                width="320"
-              />
-            </div>
-            {/* Switch Login / Register */}
-            <p className="mt-6 text-center text-gray-300">
-              {register ? (
-                <>
-                  Already have an account?{" "}
-                  <a href="/login" className="text-blue-400 hover:underline">
-                    Login
-                  </a>
-                </>
-              ) : (
-                <>
-                  Don't have an account?{" "}
-                  <a href="/signup" className="text-blue-400 hover:underline">
-                    Register
-                  </a>
-                </>
-              )}
+    <div className="auth-page">
+      <aside className="auth-panel" aria-hidden="true">
+        <div className="auth-panel__media" />
+        <div className="auth-panel__wash" />
+        <div className="auth-panel__inner">
+          <span className="auth-panel__mark">FOLIO</span>
+          <div className="auth-panel__caption">
+            <p className="auth-panel__eyebrow">Second-hand books</p>
+            <p className="auth-panel__line">
+              Discover stories.
+              <br />
+              Find your next chapter.
             </p>
           </div>
         </div>
+      </aside>
+
+      <div className="auth-form-col">
+        <div className="auth-card">
+          <p className="eyebrow">{register ? "New reader" : "Members"}</p>
+          <h1 className="folio-h2 auth-card__title">
+            {register ? "Begin your collection." : "Welcome back."}
+          </h1>
+          <p className="auth-card__dek">
+            {register
+              ? "Create an account to list the books on your shelf and collect others."
+              : "Sign in to list a book or pick up where you left off."}
+          </p>
+
+          <form className="auth-form" onSubmit={formik.handleSubmit}>
+            {register && (
+              <div className="auth-field">
+                <label className="auth-field__label" htmlFor="auth-username">
+                  User Name
+                </label>
+                <input
+                  id="auth-username"
+                  type="text"
+                  placeholder="Enter your name"
+                  className="field"
+                  onChange={formik.handleChange}
+                  value={formik.values.username}
+                  name="username"
+                  aria-invalid={Boolean(formik.errors.username)}
+                  aria-describedby={
+                    formik.errors.username ? "auth-username-error" : undefined
+                  }
+                />
+                {formik.errors.username && (
+                  <p className="auth-field__error" id="auth-username-error">
+                    {formik.errors.username}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="auth-field">
+              <label className="auth-field__label" htmlFor="auth-email">
+                Email
+              </label>
+              <input
+                id="auth-email"
+                type="email"
+                placeholder="Enter your email"
+                className="field"
+                onChange={formik.handleChange}
+                value={formik.values.email}
+                name="email"
+                aria-invalid={Boolean(formik.errors.email)}
+                aria-describedby={
+                  formik.errors.email ? "auth-email-error" : undefined
+                }
+              />
+              {formik.errors.email && (
+                <p className="auth-field__error" id="auth-email-error">
+                  {formik.errors.email}
+                </p>
+              )}
+            </div>
+
+            <div className="auth-field">
+              <label className="auth-field__label" htmlFor="auth-password">
+                Password
+              </label>
+              <span className="auth-field__control">
+                <input
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  className="field"
+                  onChange={formik.handleChange}
+                  value={formik.values.password}
+                  name="password"
+                  aria-invalid={Boolean(formik.errors.password)}
+                  aria-describedby={
+                    formik.errors.password ? "auth-password-error" : undefined
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="auth-field__toggle"
+                >
+                  <FontAwesomeIcon
+                    icon={showPassword ? faEyeSlash : faEye}
+                    aria-hidden="true"
+                  />
+                </button>
+              </span>
+              {formik.errors.password && (
+                <p className="auth-field__error" id="auth-password-error">
+                  {formik.errors.password}
+                </p>
+              )}
+            </div>
+
+            {register && (
+              <div className="auth-field">
+                <label
+                  className="auth-field__label"
+                  htmlFor="auth-confirm-password"
+                >
+                  Confirm Password
+                </label>
+                <span className="auth-field__control">
+                  <input
+                    id="auth-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm your password"
+                    className="field"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirmation password"
+                        : "Show confirmation password"
+                    }
+                    className="auth-field__toggle"
+                  >
+                    <FontAwesomeIcon
+                      icon={showConfirmPassword ? faEyeSlash : faEye}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </span>
+              </div>
+            )}
+
+            {register && (
+              <p className="auth-note">* Never share your password with others</p>
+            )}
+
+            {!register && (
+              <p className="auth-forgot">
+                {/* Non-functional today: no reset endpoint exists. */}
+                <a href="#" className="auth-link auth-link--quiet">
+                  Forgot Password?
+                </a>
+              </p>
+            )}
+
+            <button type="submit" className="btn btn-primary auth-submit">
+              {register ? "Register" : "Login"}
+            </button>
+          </form>
+
+          <div className="auth-divider">
+            <span>or</span>
+          </div>
+
+          <div className="auth-google">
+            <GoogleLogin
+              onSuccess={(credentialResponse) => {
+                handleGoogleLogin(credentialResponse);
+              }}
+              onError={() => {}}
+              useOneTap
+              theme="outline"
+              shape="rectangular"
+              size="large"
+              text="continue_with"
+              width="320"
+            />
+          </div>
+
+          <p className="auth-switch">
+            {register ? (
+              <>
+                Already have an account?{" "}
+                <Link to="/login" className="auth-link">
+                  Login
+                </Link>
+              </>
+            ) : (
+              <>
+                Don&apos;t have an account?{" "}
+                <Link to="/signup" className="auth-link">
+                  Register
+                </Link>
+              </>
+            )}
+          </p>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
 

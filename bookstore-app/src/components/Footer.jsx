@@ -6,56 +6,104 @@ import {
 } from "@fortawesome/free-brands-svg-icons";
 import { faArrowRightLong } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import React from "react";
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
-    <>
-      <div className=" md:grid grid-cols-3 bg-gray-900 text-white gap-20 p-10">
-        <div className="p-5">
-          <h4 className="font-bold">ABOUT US</h4>
-          <p className="mt-4 text-justify">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Quod sint
-            possimus iure vero recusandae autem amet eum quos, dolores
-            aspernatur animi quis ipsam labore tempore praesentium deleniti.
-            Natus, non architecto?
+    <footer className="folio-footer">
+      <div className="folio-container folio-footer__grid">
+        <div>
+          <p className="folio-wordmark folio-wordmark--light">FOLIO</p>
+          <p className="mt-5 max-w-sm font-display text-lg leading-snug text-ivory">
+            Discover stories. Find your next chapter.
           </p>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-ivory/70">
+            A marketplace for pre-loved books, listed by readers and reviewed
+            before they reach the shelf.
+          </p>
+
+          <div className="mt-6 flex gap-5 text-ivory/60" aria-hidden="true">
+            <FontAwesomeIcon icon={faInstagram} className="text-lg" />
+            <FontAwesomeIcon icon={faTwitter} className="text-lg" />
+            <FontAwesomeIcon icon={faFacebook} className="text-lg" />
+            <FontAwesomeIcon icon={faLinkedinIn} className="text-lg" />
+          </div>
         </div>
-        <div className="p-5">
-          <h4 className="font-bold">NEWSLETTER</h4>
-          <p className="mt-4">stay updated with our latest trends</p>
+
+        <nav aria-labelledby="footer-browse">
+          <h2 id="footer-browse" className="folio-footer__heading">
+            Browse
+          </h2>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <Link to="/" className="folio-footer__link">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link to="/all-books" className="folio-footer__link">
+                All books
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="folio-footer__link">
+                Contact
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-account">
+          <h2 id="footer-account" className="folio-footer__heading">
+            Account
+          </h2>
+          <ul className="mt-4 space-y-3">
+            <li>
+              <Link to="/login" className="folio-footer__link">
+                Log in
+              </Link>
+            </li>
+            <li>
+              <Link to="/signup" className="folio-footer__link">
+                Create an account
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className="folio-footer__heading">Newsletter</h2>
+          <p className="mt-4 text-sm leading-relaxed text-ivory/70">
+            Occasional notes from the shelf.
+          </p>
           <div className="mt-4 flex">
+            <label htmlFor="footer-email" className="sr-only">
+              Email address
+            </label>
             <input
+              id="footer-email"
               type="email"
-              placeholder="email id"
-              className="bg-white placeholder:text-gray-500  p-2"
+              placeholder="Your email address"
+              className="folio-footer__input"
             />
-            <button className="bg-yellow-400 p-2">
-              <FontAwesomeIcon
-                icon={faArrowRightLong}
-                style={{ color: "rgb(0, 0, 0)" }}
-              />
+            <button
+              type="button"
+              aria-label="Subscribe to the newsletter"
+              className="folio-footer__submit"
+            >
+              <FontAwesomeIcon icon={faArrowRightLong} aria-hidden="true" />
             </button>
           </div>
         </div>
-        <div className="p-5">
-          <h4 className="font-bold">FOLLOW US</h4>
-          <p className="mt-4">Let us be social</p>
-          <div className="mt-5 flex gap-2">
-            <FontAwesomeIcon icon={faInstagram} className="text-3xl" />
-            <FontAwesomeIcon icon={faTwitter} className="text-3xl" />
-            <FontAwesomeIcon icon={faFacebook} className="text-3xl" />
-            <FontAwesomeIcon icon={faLinkedinIn} className="text-3xl" />
-          </div>
+      </div>
+
+      <div className="folio-container">
+        <div className="folio-footer__colophon flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026 FOLIO. All rights reserved.</p>
+          <p>Site by Fahad</p>
         </div>
       </div>
-      <div className="bg-black text-white text-center p-5">
-        <p>
-          Copyright &copy;2025 All rights reserved | This website is made with ❤
-          by Fahad
-        </p>
-      </div>
-    </>
+    </footer>
   );
 }
 

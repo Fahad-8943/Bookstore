@@ -1,0 +1,572 @@
+/* FOLIO — book details (/view/:id/book)
+   Page-scoped composition. Tokens and primitives come from src/index.css. */
+
+.detail-main {
+  padding-block: 1.5rem 4.5rem;
+}
+
+@media (min-width: 48rem) {
+  .detail-main {
+    padding-block: 2rem 5.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .detail-main {
+    padding-block: 2.5rem 6.5rem;
+  }
+}
+
+/* --- back link ----------------------------------------------------------- */
+.detail-back {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.detail-back__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.125rem;
+  border-bottom: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-ink-70);
+  text-decoration: none;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.detail-back__link:hover {
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink-15);
+}
+
+.detail-back__link:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+/* --- hero ---------------------------------------------------------------- */
+.detail-hero {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .detail-hero {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 2.5rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 64rem) {
+  .detail-hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(3rem, 5vw, 4.5rem);
+    margin-top: 2.5rem;
+  }
+}
+
+.detail-cover-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+  .detail-cover-col {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .detail-cover-col {
+    position: sticky;
+    top: 6rem;
+  }
+}
+
+/* --- cover mount --------------------------------------------------------- */
+.detail-mount {
+  padding: clamp(0.875rem, 2.5vw, 1.75rem);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  box-shadow: var(--shadow-float);
+}
+
+.detail-mount__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-lift);
+  transition:
+    transform 320ms var(--ease-editorial),
+    box-shadow 320ms var(--ease-editorial);
+}
+
+.detail-mount:hover .detail-mount__frame {
+  transform: rotate(-1.5deg) translateY(-4px);
+  box-shadow: var(--shadow-float);
+}
+
+.detail-mount img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.detail-mount__edge {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: linear-gradient(90deg, rgb(36 35 31 / 22%), rgb(36 35 31 / 0%));
+  pointer-events: none;
+}
+
+.detail-mount__placeholder {
+  display: grid;
+  gap: 0.5rem;
+  place-items: center;
+  padding: 1.5rem;
+  text-align: center;
+  color: var(--color-ink-50);
+}
+
+.detail-mount__placeholder span {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--color-ink-70);
+}
+
+.detail-mount__placeholder small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.detail-photos {
+  width: 100%;
+}
+
+/* --- detail column ------------------------------------------------------- */
+.detail-body {
+  min-width: 0;
+}
+
+.detail-title {
+  margin-block: 0.75rem 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.125rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.detail-author {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-70);
+}
+
+.detail-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+.detail-price {
+  font-size: clamp(1.5rem, 2.6vw, 1.875rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-terracotta-ink);
+}
+
+.detail-price__was {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-50);
+  text-decoration: line-through;
+}
+
+/* --- status chips -------------------------------------------------------- */
+/* Status chip visuals are shared: `.folio-chip` in index.css (Phase 5).
+   This page passes `folio-chip--available` / `folio-chip--sold`; `pending`
+   intentionally falls back to the neutral base, matching Phase 4. */
+
+/* --- actions and feedback ----------------------------------------------- */
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.detail-buy {
+  flex: 1 1 14rem;
+}
+
+@media (min-width: 48rem) {
+  .detail-buy {
+    flex: 0 0 auto;
+  }
+}
+
+.detail-checkout-note {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-50);
+}
+
+.detail-notice {
+  margin-top: 0.875rem;
+  padding-left: 0.875rem;
+  border-left: 2px solid var(--color-brick);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--color-brick);
+}
+
+/* --- metadata ------------------------------------------------------------ */
+.detail-meta {
+  margin-top: 2rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+@media (min-width: 30rem) {
+  .detail-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.75rem;
+  }
+}
+
+.detail-meta__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.detail-meta dt {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+.detail-meta dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+/* --- seller -------------------------------------------------------------- */
+.detail-seller {
+  margin-top: 1.75rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-forest-soft);
+}
+
+.detail-seller__label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-forest);
+}
+
+.detail-seller__email {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.detail-seller__note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-ink-70);
+}
+
+/* --- about --------------------------------------------------------------- */
+.detail-about {
+  margin-top: 3.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--color-ink-15);
+}
+
+.detail-about__body {
+  margin-top: 1.5rem;
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: var(--color-ink-70);
+  white-space: pre-line;
+}
+
+.detail-about__body::first-letter {
+  float: left;
+  padding-right: 0.12em;
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  line-height: 0.86;
+  color: var(--color-terracotta-ink);
+}
+
+.detail-about__body--plain::first-letter {
+  float: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/* --- states -------------------------------------------------------------- */
+.detail-state {
+  padding-block: 4rem;
+}
+
+.detail-state__action {
+  margin-top: 1.75rem;
+}
+
+.detail-skeleton {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .detail-skeleton {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .detail-skeleton {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    margin-top: 2.5rem;
+  }
+}
+
+.detail-skeleton__mount {
+  width: 100%;
+  max-width: 22rem;
+  aspect-ratio: 2 / 3;
+  margin-inline: auto;
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+}
+
+@media (min-width: 48rem) {
+  .detail-skeleton__mount {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+.detail-skeleton__copy {
+  display: grid;
+  align-content: start;
+  gap: 0.875rem;
+  padding-top: 0.5rem;
+}
+
+.detail-skeleton__line {
+  display: block;
+  height: 0.875rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink-06);
+  animation: detail-pulse 1.8s ease-in-out infinite;
+}
+
+.detail-skeleton__line--eyebrow {
+  width: 8rem;
+  height: 0.625rem;
+}
+
+.detail-skeleton__line--title {
+  width: 90%;
+  height: 2.25rem;
+}
+
+.detail-skeleton__line--short {
+  width: 55%;
+}
+
+.detail-skeleton__line--gap {
+  margin-top: 1rem;
+}
+
+@keyframes detail-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* --- photo dialog -------------------------------------------------------- */
+.detail-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background-color: rgb(36 35 31 / 58%);
+  backdrop-filter: blur(6px);
+}
+
+.detail-dialog__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 58rem;
+  max-height: min(88vh, 52rem);
+  overflow: hidden;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-float);
+}
+
+.detail-dialog__panel:focus {
+  outline: none;
+}
+
+.detail-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--color-ink-15);
+}
+
+.detail-dialog__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+.detail-dialog__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-50);
+}
+
+.detail-dialog__close {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-size: 1.375rem;
+  line-height: 1;
+  color: var(--color-ink-70);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.detail-dialog__close:hover {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink);
+}
+
+.detail-dialog__close:focus-visible {
+  outline: 2px solid var(--color-terracotta);
+  outline-offset: 3px;
+}
+
+.detail-dialog__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 40rem) {
+  .detail-dialog__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.detail-dialog__figure {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+}
+
+.detail-dialog__figure img {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+}
+
+/* --- reduced motion ------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .detail-mount__frame {
+    transition: none;
+  }
+
+  .detail-mount:hover .detail-mount__frame {
+    transform: none;
+  }
+
+  .detail-skeleton__line {
+    animation: none;
+    opacity: 0.8;
+  }
+}

@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Auth — /login and /signup
+   Split editorial spread: atmosphere panel + form card. Layout only; the
+   form's logic, payloads and redirects live untouched in Auth.jsx.
+   ========================================================================== */
+
+.auth-page {
+  display: grid;
+  min-height: clamp(38rem, 86svh, 54rem);
+  background-color: var(--color-ivory);
+}
+
+/* The Google button is a fixed 320px widget; keep it from sizing the page. */
+.auth-page > * {
+  min-width: 0;
+}
+
+/* --- atmosphere panel ----------------------------------------------------- */
+.auth-panel {
+  position: relative;
+  overflow: hidden;
+  min-height: 10.5rem;
+  background-color: var(--color-forest);
+}
+
+.auth-panel__media,
+.auth-panel__wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.auth-panel__media {
+  background-image: url("../assets/background.jpg");
+  background-size: cover;
+  background-position: center;
+  opacity: 0.4;
+  filter: saturate(0.72) contrast(0.95);
+}
+
+.auth-panel__wash {
+  background:
+    radial-gradient(
+      120% 90% at 12% 8%,
+      rgb(36 35 31 / 45%),
+      rgb(36 35 31 / 0%) 60%
+    ),
+    linear-gradient(180deg, rgb(36 35 31 / 42%), rgb(52 75 63 / 86%));
+}
+
+.auth-panel__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  height: 100%;
+  padding: 1.5rem;
+  color: var(--color-ivory);
+}
+
+.auth-panel__mark {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: 0.34em;
+  line-height: 1;
+  color: #fbf8f1;
+}
+
+.auth-panel__eyebrow {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(247 244 237 / 72%);
+}
+
+.auth-panel__line {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.6vw, 1.875rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  color: #fbf8f1;
+  text-wrap: balance;
+}
+
+/* --- form column ---------------------------------------------------------- */
+.auth-form-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem 3.5rem;
+  background-color: var(--color-ivory);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 26rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-ink-15);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-canvas);
+  box-shadow: var(--shadow-card);
+  animation: auth-enter 320ms var(--ease-editorial) both;
+}
+
+.auth-card__title {
+  margin-top: 0.75rem;
+  font-size: clamp(1.875rem, 5vw, 2.25rem);
+}
+
+.auth-card__dek {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-70);
+}
+
+.auth-form {
+  display: grid;
+  gap: 1.125rem;
+  margin-top: 1.75rem;
+}
+
+.auth-field {
+  display: block;
+  min-width: 0;
+}
+
+.auth-field__label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-70);
+}
+
+.auth-field__control {
+  position: relative;
+  display: block;
+}
+
+.auth-field__control .field {
+  padding-right: 3.25rem;
+}
+
+.auth-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-ink-50);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.auth-field__toggle:hover {
+  background-color: var(--color-ink-06);
+  color: var(--color-ink);
+}
+
+.auth-field__error {
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-brick);
+}
+
+.auth-note {
+  margin-top: -0.25rem;
+  font-size: 0.8125rem;
+  color: var(--color-ink-50);
+}
+
+.auth-forgot {
+  margin-top: -0.25rem;
+  text-align: right;
+  font-size: 0.875rem;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.auth-link {
+  display: inline-block;
+  padding-block: 0.15rem;
+  border-radius: var(--radius-xs);
+  color: var(--color-terracotta-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 150ms ease;
+}
+
+.auth-link:hover {
+  color: var(--color-ink);
+}
+
+.auth-link--quiet {
+  font-weight: 500;
+  color: var(--color-ink-70);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin: 1.5rem 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-50);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--color-ink-15);
+}
+
+.auth-google {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.auth-google > div {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.auth-google iframe {
+  max-width: 100%;
+}
+
+.auth-switch {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-70);
+  text-align: center;
+}
+
+/* --- motion ---------------------------------------------------------------- */
+@keyframes auth-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- responsive ------------------------------------------------------------ */
+@media (max-width: 30rem) {
+  .auth-form-col {
+    padding-inline: 0.75rem;
+  }
+
+  .auth-card {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .auth-panel__inner {
+    padding: 2rem;
+  }
+
+  .auth-panel__line {
+    font-size: clamp(1.75rem, 3.6vw, 2.125rem);
+  }
+
+  .auth-form-col {
+    padding: 3rem 2rem 4rem;
+  }
+
+  .auth-card {
+    padding: 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .auth-page {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  }
+
+  .auth-panel {
+    min-height: 100%;
+  }
+
+  .auth-panel__inner {
+    padding: 3rem;
+    min-height: 34rem;
+  }
+
+  .auth-panel__mark {
+    font-size: 1.5rem;
+  }
+
+  .auth-panel__line {
+    font-size: clamp(2rem, 2.6vw, 2.625rem);
+  }
+
+  .auth-form-col {
+    padding: 3.5rem 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card {
+    animation: none;
+  }
+}

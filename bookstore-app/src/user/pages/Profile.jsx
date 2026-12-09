@@ -19,6 +19,28 @@ import {
 import { toast } from "react-toastify";
 import EditProfile from "../components/EditProfile";
 import useDebounce from "../../hooks/useDebounce";
+import "./Profile.css";
+
+// Listing states are exactly the values the book model stores. The chip tones
+// match the shared `.folio-chip` vocabulary used on the book detail page, and
+// `pending` deliberately stays neutral there too.
+const listingChips = {
+  approved: { label: "Approved", tone: "available" },
+  pending: { label: "Pending", tone: "" },
+  sold: { label: "Sold", tone: "sold" },
+  rejected: { label: "Rejected", tone: "sold" },
+};
+
+const chipForStatus = (status) => listingChips[status] || listingChips.pending;
+
+const formatPrice = (value) => {
+  const amount = Number(value);
+  return amount.toLocaleString("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
+};
 
 function Profile() {
   const [sellBookStatus, setSellBookStatus] = useState(true);
@@ -28,7 +50,9 @@ function Profile() {
   const [showEditProfile, setShowEditProfile] = useState(false);
   const [isAddingBook, setIsAddingBook] = useState(false);
   const [bookAbstract, setBookAbstract] = useState("");
-  const [isGeneratingAbstract, setIsGeneratingAbstract] = useState(false);
+  // Title whose abstract request has already settled; "generating" is derived
+  // from it so the effect never writes state synchronously.
+  const [resolvedAbstractTitle, setResolvedAbstractTitle] = useState("");
   const [bookTitle, setBookTitle] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
   const [uploadedImagePreviews, setUploadedImagePreviews] = useState([]);
@@ -43,6 +67,8 @@ function Profile() {
   const [boughtBooksLoadFailed, setBoughtBooksLoadFailed] = useState(false);
 
   const debouncedTitleSearch = useDebounce(bookTitle, 500);
+  const isGeneratingAbstract =
+    bookTitle.trim() !== "" && resolvedAbstractTitle !== bookTitle.trim();
   const hasDuplicateTitle =
     debouncedTitleSearch.trim() !== "" &&
     uploadedBooks.some(
@@ -53,6 +79,7 @@ function Profile() {
     form.reset();
     setBookTitle("");
     setBookAbstract("");
+    setResolvedAbstractTitle("");
     setCoverImageUrl("");
     uploadedImages.forEach(({ url }) => URL.revokeObjectURL(url));
     setUploadedImages([]);
@@ -60,33 +87,34 @@ function Profile() {
     if (uploadInputRef.current) uploadInputRef.current.value = "";
   };
 
+  const handleTitleChange = (value) => {
+    setBookTitle(value);
+    if (!value.trim()) {
+      setBookAbstract("");
+      setResolvedAbstractTitle("");
+    }
+  };
+
   useEffect(() => {
     const title = debouncedTitleSearch.trim();
-    if (!title) {
-      setBookAbstract("");
-      setIsGeneratingAbstract(false);
-      return;
-    }
+    if (!title) return;
 
     let isCurrentRequest = true;
-    setIsGeneratingAbstract(true);
 
     const generateBookAbstract = async () => {
       try {
         const response = await bookAbstractAPI(title);
         if (isCurrentRequest) {
           setBookAbstract(response.data.content);
+          setResolvedAbstractTitle(title);
         }
       } catch (error) {
         if (isCurrentRequest) {
+          setResolvedAbstractTitle(title);
           toast.error(
             error?.response?.data?.message ||
               "Could not generate the book abstract.",
           );
-        }
-      } finally {
-        if (isCurrentRequest) {
-          setIsGeneratingAbstract(false);
         }
       }
     };
@@ -265,46 +293,555 @@ function Profile() {
     }
   };
 
+  const activeTab = sellBookStatus ? "sell" : bookStatus ? "books" : "purchases";
+  const profileTabs = [
+    { key: "sell", label: "Sell Book" },
+    { key: "books", label: "Book Status" },
+    { key: "purchases", label: "Purchase Status" },
+  ];
+
+  const selectTab = (tab) => {
+    setSellBookStatus(tab === "sell");
+    setBookStatus(tab === "books");
+    setPurchaseStatus(tab === "purchases");
+  };
+
+  const handleTabKeyDown = (event) => {
+    const currentIndex = profileTabs.findIndex((tab) => tab.key === activeTab);
+    let nextIndex = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % profileTabs.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + profileTabs.length) % profileTabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = profileTabs.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextTab = profileTabs[nextIndex];
+    selectTab(nextTab.key);
+    document.getElementById(`profile-tab-${nextTab.key}`)?.focus();
+  };
+
   return (
-    <div className="min-h-screen bg-white">
+    <div className="profile-page">
       <UserHeader />
 
-      {/* Profile Header */}
-      <div className="relative">
-        {/* Blue Cover */}
-        <div className="h-50 w-full bg-blue-950"></div>
+      <div className="profile-band" aria-hidden="true" />
 
-        {/* White Profile Area */}
-        <div className="h-65 w-full bg-white"></div>
+      <div className="folio-container">
+        <section className="profile-identity">
+          <div className="profile-avatar">
+            {profileImage ? (
+              <img src={profileImage} alt="Profile" />
+            ) : (
+              <FontAwesomeIcon
+                icon={faUser}
+                aria-hidden="true"
+                className="profile-avatar__icon"
+              />
+            )}
+          </div>
 
-        {/* Profile Image */}
-        <div className="absolute left-10 top-25 flex h-48 w-48 items-center justify-center overflow-hidden rounded-full border-8 border-white bg-white shadow-lg">
-          {profileImage ? (
-            <img
-              src={profileImage}
-              alt="Profile"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <FontAwesomeIcon icon={faUser} className="text-8xl text-gray-500" />
+          <div className="profile-identity__body">
+            <h1 className="profile-name">{user?.username}</h1>
+            {user?.email && <p className="profile-email">{user.email}</p>}
+            {user?.bio && <p className="profile-bio">{user.bio}</p>}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowEditProfile(true)}
+            className="btn btn-outline profile-edit"
+          >
+            <FontAwesomeIcon icon={faPenToSquare} aria-hidden="true" />
+            Edit Profile
+          </button>
+        </section>
+
+        <div
+          className="profile-tabs"
+          role="tablist"
+          aria-label="Profile sections"
+          onKeyDown={handleTabKeyDown}
+        >
+          {profileTabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              id={`profile-tab-${tab.key}`}
+              aria-selected={activeTab === tab.key}
+              aria-controls={`profile-panel-${tab.key}`}
+              tabIndex={activeTab === tab.key ? 0 : -1}
+              onClick={() => selectTab(tab.key)}
+              className="profile-tab"
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="profile-panels">
+          {sellBookStatus && (
+            <div
+              className="profile-sell"
+              role="tabpanel"
+              id="profile-panel-sell"
+              aria-labelledby="profile-tab-sell"
+            >
+              <div className="profile-panel__head">
+                <div>
+                  <h2 className="folio-h2 profile-panel__title">
+                    Book Details
+                  </h2>
+                  <p className="profile-panel__dek">
+                    Add the details of the book you want to sell.
+                  </p>
+                </div>
+              </div>
+
+              <form className="profile-form" onSubmit={handleAddBook}>
+                <div className="profile-form__grid">
+                  {[
+                    ["Title", "Book title", "text"],
+                    ["Author", "Author name", "text"],
+                    ["Publisher", "Publisher", "text"],
+                    ["Language", "e.g. English", "text"],
+                    ["ISBN", "ISBN number", "text"],
+                    ["Category", "e.g. Fiction", "text"],
+                    ["Pages", "Number of pages", "number"],
+                    ["Price", "Price", "number"],
+                    ["Discount price", "Optional discounted price", "number"],
+                    ["Cover image URL", "https://...", "url"],
+                  ].map(([label, placeholder, type]) => (
+                    <label key={label} className="profile-field">
+                      <span className="profile-field__label">{label}</span>
+                      <input
+                        type={type}
+                        name={
+                          label === "Discount price"
+                            ? "discountPrice"
+                            : label === "Cover image URL"
+                              ? "CoverImageUrl"
+                              : label.toLowerCase()
+                        }
+                        placeholder={placeholder}
+                        value={
+                          label === "Cover image URL"
+                            ? coverImageUrl
+                            : label === "Title"
+                              ? bookTitle
+                              : undefined
+                        }
+                        onChange={(event) => {
+                          if (label === "Cover image URL") {
+                            setCoverImageUrl(event.target.value);
+                          } else if (label === "Title") {
+                            handleTitleChange(event.target.value);
+                          }
+                        }}
+                        min={type === "number" ? "0" : undefined}
+                        required
+                        className="field"
+                      />
+                    </label>
+                  ))}
+
+                  {hasDuplicateTitle && (
+                    <p
+                      className="profile-warning profile-field--wide"
+                      role="status"
+                    >
+                      You have already listed a book with this title.
+                    </p>
+                  )}
+
+                  <label className="profile-field profile-field--wide">
+                    <span className="profile-field__label">Abstract</span>
+                    <textarea
+                      name="abstract"
+                      placeholder={
+                        isGeneratingAbstract
+                          ? "Generating abstract..."
+                          : "What should readers know about this book?"
+                      }
+                      rows="4"
+                      required
+                      value={bookAbstract}
+                      onChange={(event) => setBookAbstract(event.target.value)}
+                      className="field profile-textarea"
+                    />
+                  </label>
+
+                  <div className="profile-field profile-field--wide">
+                    <div className="profile-uploader">
+                      {uploadedImagePreviews.map((image) => (
+                        <div key={image.url} className="profile-thumb">
+                          <img src={image.url} alt={image.name} />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(image.url)}
+                            aria-label={`Remove ${image.name}`}
+                            className="profile-thumb__remove"
+                          >
+                            <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
+                          </button>
+                        </div>
+                      ))}
+                      {uploadedImages.length < 3 && (
+                        <label
+                          htmlFor="book-cover"
+                          className="profile-thumb profile-thumb--add"
+                          title="Add images"
+                        >
+                          <FontAwesomeIcon icon={faPlus} aria-hidden="true" />
+                          <span className="sr-only">Add images</span>
+                        </label>
+                      )}
+                    </div>
+                    <p className="profile-uploader__count">
+                      {uploadedImages.length} of 3 images selected
+                    </p>
+                    <input
+                      type="file"
+                      id="book-cover"
+                      ref={uploadInputRef}
+                      multiple
+                      max="3"
+                      onChange={handleImageSelection}
+                      accept="image/*"
+                      className="sr-only"
+                    />
+                  </div>
+
+                  {coverImageUrl && (
+                    <div className="profile-field profile-field--wide">
+                      <p className="profile-field__label">Cover URL preview</p>
+                      <div className="profile-cover-preview">
+                        <img
+                          src={coverImageUrl}
+                          alt="Book cover from URL"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                          onLoad={(event) => {
+                            event.currentTarget.style.display = "block";
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="profile-form__actions">
+                  <button
+                    type="button"
+                    onClick={(event) => clearBookForm(event.currentTarget.form)}
+                    className="btn btn-outline"
+                  >
+                    Clear form
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isAddingBook}
+                    className="btn btn-primary"
+                  >
+                    {isAddingBook ? "Adding..." : "Add Book"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {bookStatus && (
+            <div
+              className="profile-panel"
+              role="tabpanel"
+              id="profile-panel-books"
+              aria-labelledby="profile-tab-books"
+            >
+              <div className="profile-panel__head">
+                <div>
+                  <h2 className="folio-h2 profile-panel__title">
+                    Your listed books
+                  </h2>
+                  <p className="profile-panel__dek">
+                    Review the books you have put up for sale and their approval
+                    status.
+                  </p>
+                </div>
+                {!isLoadingUploadedBooks && uploadedBooks.length > 0 && (
+                  <span className="profile-count">
+                    {uploadedBooks.length}{" "}
+                    {uploadedBooks.length === 1 ? "book" : "books"}
+                  </span>
+                )}
+              </div>
+
+              {isLoadingUploadedBooks ? (
+                <div className="profile-state" role="status">
+                  Loading your books...
+                </div>
+              ) : uploadedBooksLoadFailed ? (
+                <div className="profile-state profile-state--error">
+                  <h3>Your books couldn&apos;t be loaded</h3>
+                  <p>
+                    Please check your connection and refresh the page to try
+                    again.
+                  </p>
+                </div>
+              ) : uploadedBooks.length === 0 ? (
+                <div className="profile-empty">
+                  <span className="profile-empty__icon">
+                    <FontAwesomeIcon icon={faBookOpen} aria-hidden="true" />
+                  </span>
+                  <h3>You haven&apos;t listed any books yet</h3>
+                  <p>
+                    Books you add for sale will appear here, along with their
+                    review status.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => selectTab("sell")}
+                    className="btn btn-primary"
+                  >
+                    List your first book
+                  </button>
+                </div>
+              ) : (
+                <div className="profile-books">
+                  {uploadedBooks.map((book) => {
+                    const chip = chipForStatus(
+                      (book.status || "pending").toLowerCase(),
+                    );
+                    const imageUrl =
+                      book.CoverImageUrl ||
+                      (book.uploadImages?.[0]
+                        ? `${axiosInstance.defaults.baseURL}/uploads/${book.uploadImages[0]}`
+                        : "");
+
+                    return (
+                      <article key={book._id} className="profile-book">
+                        <div className="profile-book__media">
+                          <div className="book-cover">
+                            {imageUrl ? (
+                              <>
+                                <img
+                                  src={imageUrl}
+                                  alt={`${book.title} cover`}
+                                />
+                                <span className="book-cover__edge" />
+                              </>
+                            ) : (
+                              <div className="book-cover__placeholder">
+                                <FontAwesomeIcon
+                                  icon={faBookOpen}
+                                  aria-hidden="true"
+                                />
+                                <span>No cover image</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="profile-book__body">
+                          <div className="profile-book__top">
+                            <div>
+                              <h3 className="profile-book__title">
+                                {book.title}
+                              </h3>
+                              <p className="profile-book__author">
+                                by {book.author}
+                              </p>
+                            </div>
+                            <div className="profile-book__tools">
+                              <span
+                                className={`folio-chip${chip.tone ? ` folio-chip--${chip.tone}` : ""}`}
+                              >
+                                {chip.label}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => removeBook(book._id, book.title)}
+                                disabled={deletingBookId !== null}
+                                aria-label={`Delete ${book.title}`}
+                                className="btn profile-delete"
+                              >
+                                <FontAwesomeIcon
+                                  icon={faTrashCan}
+                                  aria-hidden="true"
+                                />
+                                {deletingBookId === book._id
+                                  ? "Deleting..."
+                                  : "Delete"}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="profile-book__meta">
+                            <span className="profile-book__price">
+                              {formatPrice(book.price)}
+                            </span>
+                            {book.discountPrice != null && (
+                              <span>
+                                Discount price: {formatPrice(book.discountPrice)}
+                              </span>
+                            )}
+                            {book.category && (
+                              <span className="profile-book__tag">
+                                {book.category}
+                              </span>
+                            )}
+                          </div>
+
+                          {book.abstract && (
+                            <p className="profile-book__abstract line-clamp-3">
+                              {book.abstract}
+                            </p>
+                          )}
+
+                          {(book.publisher || book.pages || book.language) && (
+                            <div className="profile-book__specs">
+                              {book.publisher && (
+                                <span>Publisher: {book.publisher}</span>
+                              )}
+                              {book.pages && <span>{book.pages} pages</span>}
+                              {book.language && <span>{book.language}</span>}
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {purchaseStatus && (
+            <div
+              className="profile-panel"
+              role="tabpanel"
+              id="profile-panel-purchases"
+              aria-labelledby="profile-tab-purchases"
+            >
+              <div className="profile-panel__head">
+                <div>
+                  <h2 className="folio-h2 profile-panel__title">
+                    Your purchased books
+                  </h2>
+                  <p className="profile-panel__dek">
+                    Books you have purchased from other sellers.
+                  </p>
+                </div>
+                {!isLoadingBoughtBooks &&
+                  !boughtBooksLoadFailed &&
+                  boughtBooks.length > 0 && (
+                    <span className="profile-count">
+                      {boughtBooks.length}{" "}
+                      {boughtBooks.length === 1 ? "book" : "books"}
+                    </span>
+                  )}
+              </div>
+
+              {isLoadingBoughtBooks ? (
+                <div className="profile-state" role="status">
+                  Loading your purchases...
+                </div>
+              ) : boughtBooksLoadFailed ? (
+                <div className="profile-state profile-state--error">
+                  <h3>Your purchases couldn&apos;t be loaded</h3>
+                  <p>
+                    Please check your connection and refresh the page to try
+                    again.
+                  </p>
+                </div>
+              ) : boughtBooks.length === 0 ? (
+                <div className="profile-empty">
+                  <span className="profile-empty__icon">
+                    <FontAwesomeIcon icon={faBookOpen} aria-hidden="true" />
+                  </span>
+                  <h3>No purchases yet</h3>
+                  <p>Books you purchase will appear here.</p>
+                </div>
+              ) : (
+                <div className="profile-books">
+                  {boughtBooks.map((book) => {
+                    const imageUrl = book.CoverImageUrl
+                      ? book.CoverImageUrl
+                      : book.uploadImages?.[0]
+                        ? `${axiosInstance.defaults.baseURL}/uploads/${book.uploadImages[0]}`
+                        : "";
+
+                    return (
+                      <article key={book._id} className="profile-book">
+                        <div className="profile-book__media">
+                          <div className="book-cover">
+                            {imageUrl ? (
+                              <>
+                                <img
+                                  src={imageUrl}
+                                  alt={`${book.title} cover`}
+                                />
+                                <span className="book-cover__edge" />
+                              </>
+                            ) : (
+                              <div className="book-cover__placeholder">
+                                <FontAwesomeIcon
+                                  icon={faBookOpen}
+                                  aria-hidden="true"
+                                />
+                                <span>No cover image</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="profile-book__body">
+                          <div className="profile-book__top">
+                            <div>
+                              <h3 className="profile-book__title">
+                                {book.title}
+                              </h3>
+                              <p className="profile-book__author">
+                                by {book.author}
+                              </p>
+                            </div>
+                            <div className="profile-book__tools">
+                              <span className="folio-chip folio-chip--available">
+                                Purchased
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="profile-book__meta">
+                            <span className="profile-book__price">
+                              {formatPrice(book.price)}
+                            </span>
+                            {book.category && (
+                              <span className="profile-book__tag">
+                                {book.category}
+                              </span>
+                            )}
+                          </div>
+
+                          {book.abstract && (
+                            <p className="profile-book__abstract line-clamp-3">
+                              {book.abstract}
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           )}
         </div>
-
-        {/* User Information */}
-        <div className="absolute left-65 top-52">
-          <h1 className="text-2xl font-bold">{user?.username}</h1>
-
-          <p className="mt-2 max-w-xl text-gray-600">{user?.bio}</p>
-        </div>
-
-        {/* Edit Profile Button */}
-        <button
-          onClick={() => setShowEditProfile(true)}
-          className="absolute bottom-8 right-10 flex items-center gap-2 rounded-md bg-blue-900 px-5 py-2 text-sm font-semibold text-white shadow hover:bg-blue-800"
-        >
-          <FontAwesomeIcon icon={faPenToSquare} />
-          Edit Profile
-        </button>
       </div>
 
       {showEditProfile && (
@@ -313,532 +850,6 @@ function Profile() {
           onClose={() => setShowEditProfile(false)}
           onSaved={handleProfileSaved}
         />
-      )}
-
-      <div className="flex items-center justify-center">
-        <p
-          onClick={() => {
-            setSellBookStatus(true);
-            setBookStatus(false);
-            setPurchaseStatus(false);
-          }}
-          className={
-            sellBookStatus
-              ? "text-blue-700 px-3 border-gray-400 border-t border-l rounded-t  border-r"
-              : "text-black px-3 border-gray-400 border-b"
-          }
-        >
-          Sell Book
-        </p>
-        <p
-          onClick={() => {
-            setSellBookStatus(false);
-            setBookStatus(true);
-            setPurchaseStatus(false);
-          }}
-          className={
-            bookStatus
-              ? "text-blue-700 px-3 border-gray-400 border-t border-l border-r rounded-t "
-              : "text-black px-3 border-gray-400 border-b"
-          }
-        >
-          Book Status
-        </p>
-        <p
-          onClick={() => {
-            setSellBookStatus(false);
-            setBookStatus(false);
-            setPurchaseStatus(true);
-          }}
-          className={
-            purchaseStatus
-              ? "text-blue-700 px-3 border-gray-400 border-t border-l rounded-t  border-r"
-              : "text-black px-3 border-gray-400 border-b "
-          }
-        >
-          Purchase Status
-        </p>
-      </div>
-
-      {sellBookStatus && (
-        <div className="mx-2 mb-12 mt-8 rounded-2xl bg-blue-900 p-5 text-white shadow md:mx-auto md:w-[70%] md:p-8">
-          <div className="mb-6 text-center">
-            <h2 className="text-3xl font-bold sm:text-4xl">Book Details</h2>
-            <p className="mt-2 text-sm text-blue-100">
-              Add the details of the book you want to sell.
-            </p>
-          </div>
-
-          <form onSubmit={handleAddBook}>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              {[
-                ["Title", "Book title", "text"],
-                ["Author", "Author name", "text"],
-                ["Publisher", "Publisher", "text"],
-                ["Language", "e.g. English", "text"],
-                ["ISBN", "ISBN number", "text"],
-                ["Category", "e.g. Fiction", "text"],
-                ["Pages", "Number of pages", "number"],
-                ["Price", "Price", "number"],
-                ["Discount price", "Optional discounted price", "number"],
-                ["Cover image URL", "https://...", "url"],
-              ].map(([label, placeholder, type]) => (
-                <label
-                  key={label}
-                  className="m-1 block text-sm font-medium text-white"
-                >
-                  <span className="mb-1.5 block">{label}</span>
-                  <input
-                    type={type}
-                    name={
-                      label === "Discount price"
-                        ? "discountPrice"
-                        : label === "Cover image URL"
-                          ? "CoverImageUrl"
-                          : label.toLowerCase()
-                    }
-                    placeholder={placeholder}
-                    value={
-                      label === "Cover image URL"
-                        ? coverImageUrl
-                        : label === "Title"
-                          ? bookTitle
-                          : undefined
-                    }
-                    onChange={(event) => {
-                      if (label === "Cover image URL") {
-                        setCoverImageUrl(event.target.value);
-                      } else if (label === "Title") {
-                        setBookTitle(event.target.value);
-                      }
-                    }}
-                    min={type === "number" ? "0" : undefined}
-                    required
-                    className="w-full rounded-md border border-blue-200 bg-white p-2.5 text-gray-700 outline-none placeholder:text-gray-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-300"
-                  />
-                </label>
-              ))}
-              {hasDuplicateTitle && (
-                <p
-                  className="text-sm text-amber-200 md:col-span-2"
-                  role="status"
-                >
-                  You have already listed a book with this title.
-                </p>
-              )}
-
-              <label className="m-1 block text-sm font-medium text-white md:col-span-2">
-                <span className="mb-1.5 block">Abstract</span>
-                <textarea
-                  name="abstract"
-                  placeholder={
-                    isGeneratingAbstract
-                      ? "Generating abstract..."
-                      : "What should readers know about this book?"
-                  }
-                  rows="4"
-                  required
-                  value={bookAbstract}
-                  onChange={(event) => setBookAbstract(event.target.value)}
-                  className="w-full resize-y rounded-md border border-blue-200 bg-white p-2.5 text-gray-700 outline-none placeholder:text-gray-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-300"
-                />
-              </label>
-
-              <div className="m-1 md:col-span-2">
-                <div className="flex flex-wrap items-center gap-3">
-                  {uploadedImagePreviews.map((image) => (
-                    <div key={image.url} className="relative">
-                      <img
-                        src={image.url}
-                        alt={image.name}
-                        className="h-20 w-20 rounded-md object-cover"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveImage(image.url)}
-                        aria-label={`Remove ${image.name}`}
-                        className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-gray-700 shadow hover:bg-red-100"
-                      >
-                        <FontAwesomeIcon icon={faXmark} />
-                      </button>
-                    </div>
-                  ))}
-                  {uploadedImages.length < 3 && (
-                    <label
-                      htmlFor="book-cover"
-                      className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-md border border-dashed border-blue-200 bg-blue-800/60 text-white transition hover:bg-blue-800"
-                      title="Add images"
-                    >
-                      <FontAwesomeIcon icon={faPlus} />
-                      <span className="sr-only">Add images</span>
-                    </label>
-                  )}
-                </div>
-                <p className="mt-2 text-xs text-blue-100">
-                  {uploadedImages.length} of 3 images selected
-                </p>
-                <input
-                  type="file"
-                  id="book-cover"
-                  ref={uploadInputRef}
-                  multiple
-                  max="3"
-                  onChange={handleImageSelection}
-                  accept="image/*"
-                  className="sr-only"
-                />
-              </div>
-
-              {coverImageUrl && (
-                <div className="md:col-span-2">
-                  <p className="mb-2 text-sm">Cover URL preview</p>
-                  <img
-                    src={coverImageUrl}
-                    alt="Book cover from URL"
-                    className="h-36 w-28 rounded object-cover"
-                    onError={(event) => {
-                      event.currentTarget.style.display = "none";
-                    }}
-                    onLoad={(event) => {
-                      event.currentTarget.style.display = "block";
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div className="mt-5 flex flex-col-reverse justify-end gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={(event) => clearBookForm(event.currentTarget.form)}
-                className="rounded-md border border-white/50 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
-              >
-                Clear form
-              </button>
-              <button
-                type="submit"
-                disabled={isAddingBook}
-                className="rounded-md bg-white px-6 py-2.5 text-sm font-semibold text-blue-900 shadow transition hover:bg-blue-50"
-              >
-                {isAddingBook ? "Adding..." : "Add Book"}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-      {bookStatus && (
-        <section className="mx-auto mb-12 mt-8 w-full max-w-5xl px-4 sm:px-6">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                Your listed books
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Review the books you have put up for sale and their approval
-                status.
-              </p>
-            </div>
-            {!isLoadingUploadedBooks && uploadedBooks.length > 0 && (
-              <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
-                {uploadedBooks.length}{" "}
-                {uploadedBooks.length === 1 ? "book" : "books"}
-              </span>
-            )}
-          </div>
-
-          {isLoadingUploadedBooks ? (
-            <div
-              className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500"
-              role="status"
-            >
-              Loading your books...
-            </div>
-          ) : uploadedBooksLoadFailed ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
-              <h3 className="font-semibold text-red-800">
-                Your books couldn&apos;t be loaded
-              </h3>
-              <p className="mt-2 text-sm text-red-700">
-                Please check your connection and refresh the page to try again.
-              </p>
-            </div>
-          ) : uploadedBooks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                <FontAwesomeIcon icon={faBookOpen} className="text-xl" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-gray-900">
-                You haven&apos;t listed any books yet
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-gray-600">
-                Books you add for sale will appear here, along with their review
-                status.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setBookStatus(false);
-                  setSellBookStatus(true);
-                  setPurchaseStatus(false);
-                }}
-                className="mt-6 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
-              >
-                List your first book
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {uploadedBooks.map((book) => {
-                const status = (book.status || "pending").toLowerCase();
-                const statusStyle =
-                  status === "approved"
-                    ? "bg-green-50 text-green-700 ring-green-200"
-                    : status === "sold"
-                      ? "bg-slate-100 text-slate-700 ring-slate-200"
-                      : status === "rejected"
-                        ? "bg-red-50 text-red-700 ring-red-200"
-                        : "bg-amber-50 text-amber-700 ring-amber-200";
-                const imageUrl =
-                  book.CoverImageUrl ||
-                  (book.uploadImages?.[0]
-                    ? `${axiosInstance.defaults.baseURL}/uploads/${book.uploadImages[0]}`
-                    : "");
-                const price = Number(book.price).toLocaleString("en-IN", {
-                  style: "currency",
-                  currency: "INR",
-                });
-
-                return (
-                  <article
-                    key={book._id}
-                    className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr]">
-                      <div className="flex min-h-52 items-center justify-center bg-gray-100 p-4 sm:min-h-full">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={`${book.title} cover`}
-                            className="h-48 w-32 rounded-md object-cover shadow-sm"
-                          />
-                        ) : (
-                          <div className="flex h-48 w-32 flex-col items-center justify-center gap-2 rounded-md bg-blue-100 text-blue-700">
-                            <FontAwesomeIcon
-                              icon={faBookOpen}
-                              className="text-3xl"
-                            />
-                            <span className="px-2 text-center text-xs">
-                              No cover image
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col p-5 sm:p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <h3 className="text-xl font-bold text-gray-900">
-                              {book.title}
-                            </h3>
-                            <p className="mt-1 text-sm text-gray-600">
-                              by {book.author}
-                            </p>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${statusStyle}`}
-                            >
-                              {status}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => removeBook(book._id, book.title)}
-                              disabled={deletingBookId !== null}
-                              aria-label={`Delete ${book.title}`}
-                              className="flex items-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              <FontAwesomeIcon icon={faTrashCan} />
-                              {deletingBookId === book._id
-                                ? "Deleting..."
-                                : "Delete"}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                          <span className="font-semibold text-blue-700">
-                            {price}
-                          </span>
-                          {book.discountPrice != null && (
-                            <span className="text-gray-500">
-                              Discount price:{" "}
-                              {Number(book.discountPrice).toLocaleString(
-                                "en-IN",
-                                {
-                                  style: "currency",
-                                  currency: "INR",
-                                },
-                              )}
-                            </span>
-                          )}
-                          {book.category && (
-                            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
-                              {book.category}
-                            </span>
-                          )}
-                        </div>
-
-                        {book.abstract && (
-                          <p className="mt-4 line-clamp-3 text-sm leading-6 text-gray-600">
-                            {book.abstract}
-                          </p>
-                        )}
-
-                        {(book.publisher || book.pages || book.language) && (
-                          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-gray-100 pt-3 text-xs text-gray-500">
-                            {book.publisher && (
-                              <span>Publisher: {book.publisher}</span>
-                            )}
-                            {book.pages && <span>{book.pages} pages</span>}
-                            {book.language && <span>{book.language}</span>}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-      {purchaseStatus && (
-        <section className="mx-auto mb-12 mt-8 w-full max-w-5xl px-4 sm:px-6">
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-900">
-                Your purchased books
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Books you have purchased from other sellers.
-              </p>
-            </div>
-            {!isLoadingBoughtBooks &&
-              !boughtBooksLoadFailed &&
-              boughtBooks.length > 0 && (
-                <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
-                  {boughtBooks.length}{" "}
-                  {boughtBooks.length === 1 ? "book" : "books"}
-                </span>
-              )}
-          </div>
-
-          {isLoadingBoughtBooks ? (
-            <div
-              className="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500"
-              role="status"
-            >
-              Loading your purchases...
-            </div>
-          ) : boughtBooksLoadFailed ? (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
-              <h3 className="font-semibold text-red-800">
-                Your purchases couldn&apos;t be loaded
-              </h3>
-              <p className="mt-2 text-sm text-red-700">
-                Please check your connection and refresh the page to try again.
-              </p>
-            </div>
-          ) : boughtBooks.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                <FontAwesomeIcon icon={faBookOpen} className="text-xl" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold text-gray-900">
-                No purchases yet
-              </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm text-gray-600">
-                Books you purchase will appear here.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {boughtBooks.map((book) => {
-                const imageUrl = book.CoverImageUrl
-                  ? book.CoverImageUrl
-                  : book.uploadImages?.[0]
-                    ? `${axiosInstance.defaults.baseURL}/uploads/${book.uploadImages[0]}`
-                    : "";
-                const price = Number(book.price).toLocaleString("en-IN", {
-                  style: "currency",
-                  currency: "INR",
-                });
-
-                return (
-                  <article
-                    key={book._id}
-                    className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-[150px_1fr]">
-                      <div className="flex min-h-52 items-center justify-center bg-gray-100 p-4 sm:min-h-full">
-                        {imageUrl ? (
-                          <img
-                            src={imageUrl}
-                            alt={`${book.title} cover`}
-                            className="h-48 w-32 rounded-md object-cover shadow-sm"
-                          />
-                        ) : (
-                          <div className="flex h-48 w-32 flex-col items-center justify-center gap-2 rounded-md bg-blue-100 text-blue-700">
-                            <FontAwesomeIcon
-                              icon={faBookOpen}
-                              className="text-3xl"
-                            />
-                            <span className="px-2 text-center text-xs">
-                              No cover image
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col p-5 sm:p-6">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
-                          <div>
-                            <h3 className="text-xl font-bold text-gray-900">
-                              {book.title}
-                            </h3>
-                            <p className="mt-1 text-sm text-gray-600">
-                              by {book.author}
-                            </p>
-                          </div>
-                          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-200">
-                            Purchased
-                          </span>
-                        </div>
-
-                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                          <span className="font-semibold text-blue-700">
-                            {price}
-                          </span>
-                          {book.category && (
-                            <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600">
-                              {book.category}
-                            </span>
-                          )}
-                        </div>
-
-                        {book.abstract && (
-                          <p className="mt-4 line-clamp-3 text-sm leading-6 text-gray-600">
-                            {book.abstract}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
       )}
     </div>
   );
